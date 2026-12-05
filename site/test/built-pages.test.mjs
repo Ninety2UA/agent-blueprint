@@ -367,3 +367,15 @@ test('the install and setup loops sit where the placement map puts them, with on
   assert.ok(!/eight-tools\.[^"]*\.webp/.test(start), 'Getting started still shows the eight-tools diagram the install loop stands in for');
   for (const f of figures('docs/getting-started/index.html')) assert.match(f.html, /preload="none"/, f.src);
 });
+
+// The footer names who built Agent Blueprint and links his own site, on every page, once, as a plain followed link.
+test('every page credits the maker in the footer with a link to his site', { skip }, () => {
+  const problems = [];
+  for (const p of pages()) {
+    const footer = p.html.slice(p.html.lastIndexOf('<footer'));
+    const links = [...footer.matchAll(/<a\b[^>]*href="https:\/\/dbenger\.com\/"[^>]*>([^<]*)<\/a>/g)];
+    if (links.length !== 1 || links[0][1] !== 'Dominik Benger' || /\brel="[^"]*nofollow/.test(links[0][0])) problems.push(p.url);
+    else if (!/Built by <a\b[^>]*>Dominik Benger<\/a>\./.test(footer)) problems.push(`${p.url}: the sentence`);
+  }
+  assert.deepEqual(problems, []);
+});

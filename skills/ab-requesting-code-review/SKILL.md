@@ -2,7 +2,7 @@
 name: ab-requesting-code-review
 description: "Runs a fast single-reviewer code review: picks a guarded review range (one task's commit, a whole branch from its merge base, or the working tree in no-commit mode), hands it with the plan to the code-reviewer helper, and acts on the Critical, Important and Suggestion findings it returns. Use when a task or bug fix is finished, before committing or merging, when stuck, or when the user asks to review or check recent changes. Not for a multi-perspective or thorough review, or a change with a risk its size rule names (auth, money, a schema or migration, rewritten records, a changed public interface): ab-review-swarm."
 metadata:
-  version: "4.3.2"
+  version: "4.3.3"
 ---
 
 # Requesting Code Review
@@ -11,7 +11,7 @@ The outcome is one well-defined range of changes reviewed by the code-reviewer h
 
 **Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`, so run state and the ignore file itself stay out of commits while plans and notes stay tracked.
 
-**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-requesting-code-review", "version": "4.3.2", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-requesting-code-review.json`. It replaces any older record, and the Working folder step above has already made sure of `.agent-blueprint/.gitignore`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`. The record tells a run, and the smoke test, which skill ran and how; it is not a security control.
+**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-requesting-code-review", "version": "4.3.3", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-requesting-code-review.json`. It replaces any older record, and the Working folder step above has already made sure of `.agent-blueprint/.gitignore`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`. The record tells a run, and the smoke test, which skill ran and how; it is not a security control.
 
 ## When to review
 
@@ -56,7 +56,7 @@ Here that means: set `BASE_SHA=$(git merge-base origin/main HEAD)` and `HEAD_SHA
 
 ## 2. Hand the range to the code-reviewer helper
 
-**Helper step.** Start a fresh helper (subagent, not a fork of this conversation) for this step if you can, with the prompt file named below (its absolute path if it can read it, else its full text) and the listed inputs; keep the session's model and effort, and wait for it. If you cannot, follow the prompt file yourself. Either way, return its Output section, and note which path ran in any provenance record.
+**Helper step.** Never skip a review, plan or repro check: each one a skill or loop starts gets a fresh subagent (not a fork). Other steps use one if you can when required, in parallel or to spare long reads. Give it the prompt file below (absolute path or text) and inputs; keep the session's model and effort; wait. Else follow the file yourself. Return its Output; log which path ran in any provenance record.
 
 Prompt: `references/agents/code-reviewer.md` (the helper's instructions). Inputs: the review request, which is `assets/review-request.md` with its placeholders filled in:
 
@@ -67,9 +67,11 @@ Prompt: `references/agents/code-reviewer.md` (the helper's instructions). Inputs
 
 A worked example: `references/example.md` § Example.
 
+One fresh reviewer pass per review, though fix commits extend the range: re-check fixes in this session (rerun the tests, reread each fixed spot against its finding), and start a second reviewer only when a fix changed the design or a calling skill's review loop asks for another round.
+
 ## 3. Act on the findings
 
-- Fix Critical issues immediately, and Important ones before proceeding: the next task builds on whatever is left unfixed.
+- Fix Critical issues immediately, and Important ones before proceeding: the next task builds on whatever is left unfixed. Re-check them as step 2 says.
 - Note Suggestions for later.
 - When the reviewer is wrong, push back with technical reasoning: show the code or tests that prove it works, or ask the reviewer to clarify. Valid technical feedback gets fixed, not argued with.
 - Skip no review because the change "is simple"; simple changes are where unchecked assumptions hide.

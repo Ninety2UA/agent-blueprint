@@ -370,6 +370,10 @@ kbd { font-size: 0.6875rem; border: 1px solid var(--hair); border-radius: var(--
 .tb .tb-last { border-right: 0; }
 .tb-bottom { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-right: 0 !important; border-bottom: 0 !important; font-size: 0.8125rem; color: var(--muted); padding-block: 12px !important; }
 .tb-bottom .sheet { font-family: var(--font-mono); font-size: 0.75rem; }
+/* the maker's name: its full-strength underline is the only cue it is a link (the text is the sentence's colour),
+   so it keeps it; ink on hover; never split */
+.tb-bottom a { white-space: nowrap; }
+.tb-bottom a:hover { color: var(--ink); }
 
 @media (max-width: 980px) {
   .tb { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }

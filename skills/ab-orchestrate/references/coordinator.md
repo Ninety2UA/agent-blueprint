@@ -97,7 +97,7 @@ Build one task packet per task, as `references/team-ledger.md` § The task packe
 
 Mark the wave's tasks `running` in the ledger, then start one worker per task, all at once. With worktree isolation, each starts in its own worktree.
 
-**Helper step.** Start a fresh helper (subagent, not a fork of this conversation) for this step if you can, with the prompt file named below (its absolute path if it can read it, else its full text) and the listed inputs; keep the session's model and effort, and wait for it. If you cannot, follow the prompt file yourself. Either way, return its Output section, and note which path ran in any provenance record.
+**Helper step.** Never skip a review, plan or repro check: each one a skill or loop starts gets a fresh subagent (not a fork). Other steps use one if you can when required, in parallel or to spare long reads. Give it the prompt file below (absolute path or text) and inputs; keep the session's model and effort; wait. Else follow the file yourself. Return its Output; log which path ran in any provenance record.
 
 Prompt: each task's packet, as that worker's whole prompt; no prompt file applies. Inputs: the packet itself.
 
@@ -107,7 +107,7 @@ Wait for all workers in the wave to return, then integrate each one as `referenc
 
 Check the wave's combined output before the next wave starts.
 
-**Helper step.** Start a fresh helper (subagent, not a fork of this conversation) for this step if you can, with the prompt file named below (its absolute path if it can read it, else its full text) and the listed inputs; keep the session's model and effort, and wait for it. If you cannot, follow the prompt file yourself. Either way, return its Output section, and note which path ran in any provenance record.
+**Helper step.** Never skip a review, plan or repro check: each one a skill or loop starts gets a fresh subagent (not a fork). Other steps use one if you can when required, in parallel or to spare long reads. Give it the prompt file below (absolute path or text) and inputs; keep the session's model and effort; wait. Else follow the file yourself. Return its Output; log which path ran in any provenance record.
 
 Prompt: `references/agents/integration-verifier.md`. Inputs: the wave number, the commit the wave started from (in no-commit mode, the files the wave's tasks own), and each completed task with its worker's summary.
 
@@ -172,7 +172,7 @@ After all workers complete:
 
 If tests/build/lint fail, identify the failing component and hand the fix to a targeted fix worker (under a native extra, the teammate or agent that owns those files). Re-run verification after the fix.
 
-**Helper step.** Start a fresh helper (subagent, not a fork of this conversation) for this step if you can, with the prompt file named below (its absolute path if it can read it, else its full text) and the listed inputs; keep the session's model and effort, and wait for it. If you cannot, follow the prompt file yourself. Either way, return its Output section, and note which path ran in any provenance record.
+**Helper step.** Never skip a review, plan or repro check: each one a skill or loop starts gets a fresh subagent (not a fork). Other steps use one if you can when required, in parallel or to spare long reads. Give it the prompt file below (absolute path or text) and inputs; keep the session's model and effort; wait. Else follow the file yourself. Return its Output; log which path ran in any provenance record.
 
 Prompt: a fix task packet, built like a wave task packet (§ Start the Wave's Workers), naming the failing component, the failing output, and the files the fix may touch; no prompt file applies. Inputs: the packet itself.
 

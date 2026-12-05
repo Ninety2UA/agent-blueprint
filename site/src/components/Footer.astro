@@ -1,14 +1,14 @@
 ---
 // The footer as an engineering title block: the mark and what the blueprint is, the
 // Product, Install by tool and Resources groups, the installer that sets up every tool at
-// once, the license and the revision. Counts, tools, the version and the commands come from the repository
-// through getSiteData(); nothing here is typed by hand.
+// once, the license, the revision and who built it, linked to his own site. Counts, tools, the version and the
+// commands come from the repository through getSiteData(); the maker (MAKER in site.mjs) is the one hand-kept value.
 //
 // "Install by tool" links to /docs/getting-started/#<tool id>: the Getting started page
 // renders its install tabs with <Tabs hashTarget>, so each panel's id is the tool id
 // (claude, codex, agy, grok, pi, cursor-agent, hermes, amp) and the link opens that tab.
 import { enabledNav } from '../lib/hosted-release.mjs';
-import { getSiteData } from '../lib/site.mjs';
+import { MAKER, getSiteData } from '../lib/site.mjs';
 import Cmd from './Cmd.astro';
 import Mark from './Mark.astro';
 import { GET_STARTED, NAV, productGroup } from './nav';
@@ -61,7 +61,7 @@ const resources = [
         <div><span class="f">License</span><span class="v">MIT</span></div>
         <div><span class="f">Revision</span><a class="v" href="/changelog/" data-claim="version">{version}</a></div>
       </div>
-      <div class="tb-bottom"><span>Released under the MIT License. Source and issues on GitHub.</span><span class="sheet">Sheet: {sheet}</span></div>
+      <div class="tb-bottom"><span>Released under the MIT License. Source and issues on GitHub. Built by <a href={MAKER.href}>{MAKER.name}</a>.</span><span class="sheet">Sheet: {sheet}</span></div>
     </div>
   </div>
 </footer>

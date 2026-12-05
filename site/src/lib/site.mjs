@@ -27,6 +27,8 @@ import { ANCHOR_FALLBACKS, README_PAGES } from './readme-map.mjs';
 import { countHelperPrompts, countHooks, helperLister, joinSkills, listSkillFolders } from './skills.mjs';
 
 export const SITE_URL = 'https://agent-blueprint.dbenger.com';
+/** who built Agent Blueprint: the footer names him and links his site */
+export const MAKER = { name: 'Dominik Benger', href: 'https://dbenger.com/' };
 
 /**
  * @typedef {object} Counts  current-state counts: skills is one per skill folder (skills.mjs), helpers

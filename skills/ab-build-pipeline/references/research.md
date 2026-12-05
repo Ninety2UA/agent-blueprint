@@ -8,15 +8,15 @@ Start only the helpers whose question is still open, all at the same time; each 
 - framework docs researcher: when the work adds or upgrades a dependency, or uses a framework API the code does not use yet. A change that follows patterns already in the code needs no fresh docs.
 - codebase context mapper: when the change crosses modules or reaches code you have not read. For a few files you have read, map them yourself.
 
-Note each helper you skip, with its reason ("no prior solutions", "no new dependency", "two files, both read"), in the plan's research notes, so the plan shows it was considered.
+Note each helper you skip, with its reason ("no prior solutions", "no new dependency", "two files, both read"), in the plan's research notes, so the plan shows it was considered. A research step is never required to run in a helper: when its question is short, such as a few named calls of one dependency, follow the prompt file yourself; start a helper when it would read at length or several run at once.
 
 Bring the findings into the plan.
 
-**Helper step.** Start a fresh helper (subagent, not a fork of this conversation) for this step if you can, with the prompt file named below (its absolute path if it can read it, else its full text) and the listed inputs; keep the session's model and effort, and wait for it. If you cannot, follow the prompt file yourself. Either way, return its Output section, and note which path ran in any provenance record.
+**Helper step.** Never skip a review, plan or repro check: each one a skill or loop starts gets a fresh subagent (not a fork). Other steps use one if you can when required, in parallel or to spare long reads. Give it the prompt file below (absolute path or text) and inputs; keep the session's model and effort; wait. Else follow the file yourself. Return its Output; log which path ran in any provenance record.
 
 Prompt files and inputs:
 - `references/agents/learnings-researcher.md`: Search docs/solutions/ for relevant prior work related to: [feature]. Return findings as bullet points.
-- `references/agents/framework-docs-researcher.md`: Gather current documentation for [frameworks involved]. Focus on API patterns, version constraints, and gotchas.
+- `references/agents/framework-docs-researcher.md`: For [framework] [installed version, or the target of an add or upgrade], answer only: [each API call or option the design will use; for an upgrade, what changed in them between the two versions]. Return the installed version, each call's signature and the gotchas that would change the code, each with its source. Read the installed copy first (for an upgrade, the target version's docs) and the web only for what it cannot answer; stop when every question is answered.
 - `references/agents/codebase-context-mapper.md`: Map all files and dependencies affected by: [feature description]. Identify integration points and potential conflicts.
 
 **Lower effort.** This step is safe at lower effort. If your host lets you set effort for a single helper, you may start this one lower, unless the user asked for their level everywhere; otherwise it runs at the session's level. Never switch models to save effort.
