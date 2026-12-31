@@ -41,7 +41,8 @@ Classify each finding into exactly one remediation tier:
 - When uncertain between safe_auto and gated_auto → choose gated_auto (conservative)
 - When uncertain between gated_auto and advisory → choose gated_auto (actionable beats informational)
 - Findings that touch auth, payments, or data mutations are gated_auto at least, never safe_auto: a wrong automatic fix there does damage nobody reviewed
-- **No straw-man alternatives:** Do not pad `present` findings with weak alternatives to make one option look better. If one approach is clearly superior, classify as gated_auto with that fix, not present with a fake choice.
+- A fix that loosens a security or safety check (removes a guard, widens a permission, makes a failure pass) is `present`, even with one viable approach: the user decides it, so its action is Defer and nobody else applies it
+- **No straw-man alternatives:** Do not pad `present` findings with weak alternatives to make one option look better. If one approach is clearly superior and loosens no check, classify as gated_auto with that fix, not present with a fake choice.
 
 ## Finding Output Format
 

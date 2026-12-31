@@ -42,7 +42,7 @@ Set per role, not per session. `AB_ROSTER` picks the preset (`quality`, the defa
   - Fetch cache (`sdd-cache-pre.sh` and `sdd-cache-post.sh`): the `web_fetch` wrapper, with the same key and folder under `.agent-blueprint/cache/sdd/`.
   - Push and pull request from the shell (no CLI hook): the `bash` policy denies `git push` and `gh pr create` and names the `publish_branch` tool, the only way out of the sandbox.
   - Session-start pointer (`session-start.js`): the agent's instructions say to read `docs/context/STATUS.md` first.
-  - Context monitor (`context-monitor.js`): an observer that logs every compaction with the history size. Nothing reaches the model, so the CLIs' tool-call and read-streak warnings are absent.
+  - Context monitor (`eve/agent/hooks/context-monitor.ts`, no CLI hook): an observer that logs every compaction with the history size. Nothing reaches the model.
   - Ship-pipeline Stop guard (`ship-loop.sh`): the `ship_pipeline` tool, which the agent calls again after each iteration until the run stops; see Unattended runs.
   - Agent Teams gates (`teammate-idle.js`, `task-completed.js`): not ported, because Agent Teams exist only in Claude Code.
   - The scanners warn; what contains a run is the credential window, the shell's push denial and the publish tool's refusal of workflow files.

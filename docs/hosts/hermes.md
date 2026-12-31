@@ -23,7 +23,7 @@ Set up a project: `/ab-project-start` in a session. The README's [Set up your pr
 ## Invoke a skill
 
 - Explicit: `/ab-name`, up to five stacked in one message; `hermes chat -s ab-name` preloads a skill.
-- By description: the agent loads a skill through `skill_view` when its index entry matches the request. In one-shot runs the skills prompt favors domain skills over process skills, so name the skill in the prompt.
+- By description: the agent loads a skill through `skill_view` when its index entry matches the request. The index shows the first 60 characters of a description unless `skills.index_desc_limit` is raised. In one-shot runs the skills prompt favors domain skills over process skills, so name the skill in the prompt.
 - Manual-only: Hermes documents no `disable-model-invocation` (the string appears only in a test), so it cannot enforce it: `ab-plugin-update` and `ab-migrate` may be picked from a matching request. Both descriptions avoid broad trigger words, and `ab-migrate` asks before it removes anything.
 
 ## Model and effort

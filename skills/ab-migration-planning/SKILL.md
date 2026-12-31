@@ -1,6 +1,6 @@
 ---
 name: ab-migration-planning
-description: "Plans a migration so every step can be undone: a blast-radius analysis of data, services and dependents, atomic expand-contract steps each deployable on its own, a forward and a rollback for each step with irreversible steps marked and backed up first, verification checks, and a pre-, during- and post-migration checklist. Use when a change needs careful sequencing, data transformation or rollback, whether or not the user calls it a migration: schema or data changes, API version transitions, breaking changes, major framework, ORM or runtime upgrades, or any change that could corrupt data or break downstream systems if just deployed. Not for a simple dependency addition (ab-dependency-management)."
+description: "Plans a migration in steps that can each be deployed and undone. Use when a change needs careful sequencing or rollback, whether or not anyone calls it a migration: schema or data changes, API versions, major framework, ORM or runtime upgrades. Not for adding a dependency (ab-dependency-management)."
 ---
 
 # Migration Planning

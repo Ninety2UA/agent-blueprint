@@ -82,10 +82,6 @@ readInput((input) => {
     }
   } catch (e) { /* no marker */ }
 
-  // Reset the context monitor for a fresh session.
-  const ctxStateFile = path.join(os.tmpdir(), 'claude-blueprint', 'ctx-' + Buffer.from(cwd).toString('hex').slice(0, 16) + '.json');
-  try { if (fs.existsSync(ctxStateFile)) fs.unlinkSync(ctxStateFile); } catch (e) { /* ignore */ }
-
   if (host === 'claude') {
     // The v3 plugin still enabled would load a second set of skills next to the ab- ones.
     const configDir = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');

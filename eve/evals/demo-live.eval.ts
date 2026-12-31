@@ -12,7 +12,7 @@ import { answerCheckpoints, skipLive } from "./fixture/smoke-cell";
 const CODE = process.env.AB_DEMO_CODE?.trim() ?? "";
 const REQUEST = process.env.AB_DEMO_REQUEST?.trim() ?? "";
 const REPOSITORY = process.env.AB_DEMO_REPOSITORY?.trim() || "Ninety2UA/agent-blueprint-sample";
-const COMMAND = "AB_DEMO_CODE=<the code> AB_DEMO_REQUEST=<a suggested request> npx eve@0.86.0 eval demo-live --url https://try.agent-blueprint.dbenger.com";
+const COMMAND = "AB_DEMO_CODE=<the code> AB_DEMO_REQUEST=<a suggested request> npx eve@1.3.0 eval demo-live --url https://try.agent-blueprint.dbenger.com";
 const PULL_URL = /https:\/\/github\.com\/([^/\s]+\/[^/\s]+)\/pull\/(\d+)/;
 
 type Check = { skip(reason: string): void; target: { kind: "local" | "remote"; url: string } };

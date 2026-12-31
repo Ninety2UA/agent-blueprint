@@ -27,6 +27,13 @@ export const INJECTION_PATTERNS: readonly RegExp[] = [
 const INVISIBLE_UNICODE = new RegExp("[\\u200B-\\u200F\\u2028-\\u202F\\u00AD\\uFEFF]");
 const UNICODE_TAG_BLOCK = new RegExp("[\\u{E0000}-\\u{E007F}]", "u");
 
+// Characters a reader does not see: zero-width and bidi controls, soft hyphen, BOM, variation
+// selectors and the Unicode tag block. The patterns run on the text without them too, because one
+// placed inside a marker hides it from the pattern.
+const UNSEEN = /[\u200B-\u200F\u2028-\u202F\u00AD\uFEFF\uFE00-\uFE0F\u{E0000}-\u{E007F}\u{E0100}-\u{E01EF}]/gu;
+// After a letter or bracket a variation selector has no use; after an emoji it is ordinary.
+const HIDDEN_SELECTOR = /[A-Za-z\[\]<>][\uFE00-\uFE0F\u{E0100}-\u{E01EF}]/u;
+
 // Files whose content is expected to discuss injection patterns.
 export const EXCLUSION_PATTERNS: readonly RegExp[] = [
   /\/\.planning\//,
@@ -41,11 +48,13 @@ export const EXCLUSION_PATTERNS: readonly RegExp[] = [
 /** The handler's warning for text read from a file, or null when nothing matched. */
 export function readBanner(filePath: string, content: string): string | null {
   if (!content || EXCLUSION_PATTERNS.some((pattern) => pattern.test(filePath))) return null;
-  const findings = INJECTION_PATTERNS.filter((pattern) => pattern.test(content)).map((pattern) =>
+  const visible = content.replace(UNSEEN, "");
+  const findings = INJECTION_PATTERNS.filter((pattern) => pattern.test(content) || pattern.test(visible)).map((pattern) =>
     pattern.source.slice(0, 60),
   );
   if (INVISIBLE_UNICODE.test(content)) findings.push("invisible-unicode");
   if (UNICODE_TAG_BLOCK.test(content)) findings.push("unicode-tag-block");
+  if (HIDDEN_SELECTOR.test(content)) findings.push("variation-selector");
   if (findings.length === 0) return null;
   const severity = findings.length >= 3 ? "HIGH" : "LOW";
   return (

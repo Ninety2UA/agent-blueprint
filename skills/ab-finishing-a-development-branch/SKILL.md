@@ -1,23 +1,21 @@
 ---
 name: ab-finishing-a-development-branch
-description: "Finishes a development branch whose work is done: runs the tests, has a read-only helper audit each plan item against the diff, offers to merge locally, push and open a PR, or keep the branch, and carries out the choice; discarding needs an explicit request and typed confirmation. Use when implementation is complete and tests pass, or the user says the work is done or ready to merge, or asks what now. Not for creating a PR alone (use ab-pr-workflow), or while work is in progress or tests fail."
+description: "Finishes a branch whose work is done: tests, a check against the plan, then merge, pull request or keep. Use when implementation is complete, or the user says the branch is ready or asks what now. Not for opening a PR alone (ab-pr-workflow)."
 metadata:
-  version: "4.3.3"
+  version: "4.4.0"
 ---
 
 # Finishing a Development Branch
 
 Bring finished work to a clean end: verify tests → audit the plan → present options → execute the choice → clean up. Done when the chosen option has run, or the gate blocked it, and the report names the branch and the worktree's state.
 
-**Announce at start:** "I'm using the ab-finishing-a-development-branch skill to complete this work."
+**Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`.
 
-**Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`, so run state and the ignore file itself stay out of commits while plans and notes stay tracked.
-
-**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-finishing-a-development-branch", "version": "4.3.3", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-finishing-a-development-branch.json`. It replaces any older record, and the Working folder step above has already made sure of `.agent-blueprint/.gitignore`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`. The record tells a run, and the smoke test, which skill ran and how; it is not a security control.
+**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-finishing-a-development-branch", "version": "4.4.0", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-finishing-a-development-branch.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
 
 ### Step 1: Verify Tests
 
-Run the project's test suite (`npm test`, `cargo test`, `pytest`, `go test ./...`, or the one in `docs/context/CONVENTIONS.md`). A merge or PR on failing tests hands broken code on, so on any failure stop and report:
+Use the result of a full suite run already made on this exact state; otherwise run the project's test suite (`npm test`, `cargo test`, `pytest`, `go test ./...`, or the one in `docs/context/CONVENTIONS.md`). A merge or PR on failing tests hands broken code on, so on any failure stop and report:
 
 ```
 Tests failing (<N> failures). Must fix before completing:
@@ -49,7 +47,7 @@ Prompt: `references/agents/code-reviewer.md`, in a fresh helper. Inputs: the req
 
 ### Step 4: Present Options
 
-**Asking the user.** Ask with your question tool if you have one, offering at most three options; otherwise ask in plain text with a numbered list. In a headless or unattended run nobody will answer: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
+**Asking the user.** Use your question tool if you have one, with at most three options; otherwise ask in plain text. In a headless or unattended run nobody answers: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
 
 If the user's own messages already chose merge, PR or keep, carry out that choice after the gates pass; do not ask again. Otherwise offer the three below: a structured choice gets a clear answer where "what now?" does not. When Step 3 blocked, mark 1 and 2 `(blocked by plan audit)` and accept only 3. Default when nobody answers: 3, keep the branch; 2 when the calling pipeline asked for a PR and the audit did not block.
 
@@ -74,9 +72,9 @@ From the main checkout, merge `<feature-branch>` into an updated `<base-branch>`
 
 #### Option 2: Push and Create PR
 
-Use the ab-pr-workflow skill, passing the Step 3 table and unplanned-work list (or the `NO PLAN` line) for its `## Plan audit` section; it audits itself only when it gets no table. Force-push only on the user's explicit request, since it rewrites history others may hold. Keep the worktree for review fixes.
+Use the ab-pr-workflow skill, passing the Step 3 table and unplanned-work list (or the `NO PLAN` line) for its `## Plan audit` section, and any Deferred Issues and Known Stubs for its `## Checklist`; it audits itself only when it gets no table. Force-push only on the user's explicit request, since it rewrites history others may hold. Keep the worktree for review fixes.
 
-In a runner-driven run (`AGENT_BLUEPRINT_RUNNER` is `1`), push nothing and open no PR: write the PR body, with that `## Plan audit` section, to `.agent-blueprint/run/pr-body.md`; the runner scans for secrets, pushes and opens the PR, because host sandboxes may block the network and one publish step is easier to trust.
+In a runner-driven run (`AGENT_BLUEPRINT_RUNNER` is `1`), push nothing and open no PR: write the PR body, with that `## Plan audit` section and those `## Checklist` lines, to `.agent-blueprint/run/pr-body.md`; the runner scans for secrets, pushes and opens the PR, because host sandboxes may block the network and one publish step is easier to trust.
 
 #### Option 3: Keep As-Is
 
@@ -89,5 +87,3 @@ Report "Keeping branch <name>. Worktree preserved at <path>." and leave the work
 Leave out the force flag, because a forced removal deletes uncommitted work (the ab-using-git-worktrees skill's "Removing a Worktree" owns that rule). If git refuses, keep the branch and the worktree and report the dirty state (Option 3 behaviour).
 
 **For Options 2 and 3:** keep the worktree. **Discard path:** its own Step 4 removes the worktree under the same rule.
-
-Quick reference, common mistakes, red flags and callers: `references/summary.md`.

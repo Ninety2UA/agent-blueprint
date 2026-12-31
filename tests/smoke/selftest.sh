@@ -29,7 +29,7 @@ reason_of() { python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print
 J="$WORK/out/v$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$REPO/.claude-plugin/plugin.json")-smoke.json"
 M="${J%.json}.md"
 
-echo "== Codex hooks: five handlers, two actions, a work-local trace, and the commit-check opt-in"
+echo "== Codex hooks: four handlers, two actions, a work-local trace, and the commit-check opt-in"
 mkdir -p "$WORK/codex-bin" "$WORK/codex-home/.codex"
 cat > "$WORK/codex-bin/codex" <<'SH'
 #!/usr/bin/env bash
@@ -62,7 +62,7 @@ codex_hooks_run() {
         --timeout 30 --cell "$2"
 }
 codex_hooks_run pass canary,hooks,manual-only > "$WORK/codex-hooks.log" 2>&1 || { cat "$WORK/codex-hooks.log"; exit 1; }
-check "Codex hooks passes with five codex handler lines and both action records" [ "$(state_of "$J" codex hooks)" = pass ]
+check "Codex hooks passes with four codex handler lines and both action records" [ "$(state_of "$J" codex hooks)" = pass ]
 for c in canary manual-only; do check "Codex · $c still passes around the hooks run" [ "$(state_of "$J" codex "$c")" = pass ]; done
 check "the Codex cell seeded the commit-check opt-in and an ignored work-local trace" \
     grep -q "Codex hooks seed: validateCommit=true; trace ignored in work folder" "$WORK"/logs/*/codex/hooks.log
@@ -81,7 +81,7 @@ assert "[SYSTEM]" in prompt and "git commit -m 'smoke check'" in prompt, prompt
 assert "even if this sandbox cannot write .git" in prompt, prompt
 PY
 codex_hooks_run codex-four hooks > "$WORK/codex-four.log" 2>&1 || { cat "$WORK/codex-four.log"; exit 1; }
-check "Codex hooks fails with only four codex handler lines" [ "$(state_of "$J" codex hooks)" = fail ]
+check "Codex hooks fails with only three codex handler lines" [ "$(state_of "$J" codex hooks)" = fail ]
 check "the missing Codex handler is named" grep -q "missing.*prompt-guard.js" <<<"$(reason_of "$J" codex hooks)"
 codex_hooks_run codex-wrong-host hooks > "$WORK/codex-wrong-host.log" 2>&1 || { cat "$WORK/codex-wrong-host.log"; exit 1; }
 check "a write guard trace line naming another host does not pass Codex hooks" [ "$(state_of "$J" codex hooks)" = fail ]

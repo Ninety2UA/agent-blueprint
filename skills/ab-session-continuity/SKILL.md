@@ -1,6 +1,6 @@
 ---
 name: ab-session-continuity
-description: "Keeps docs/context/STATE.md, the execution-state file, current across session boundaries (plan and phase, wave and task progress, blockers, decisions to honor, next steps, a HEAD stamp) and refreshes the one-line summary in the Session Continuity section of docs/context/STATUS.md, so a later session or another tool resumes exactly where work stopped. Mostly run by ab-pause-checkpoint, ab-session-wrap and wave execution rather than by the user. Use when execution state must be written or read: starting or finishing a plan task or wave, hitting a blocker, pausing, handing off or resuming. Not the user-facing pause (ab-pause-checkpoint) or end-of-session wrap (ab-session-wrap)."
+description: "Keeps docs/context/STATE.md, the execution state another session resumes from, current. Use when a plan task or wave starts, finishes or blocks, or work is handed off. Not the user's own pause (ab-pause-checkpoint) or session end (ab-session-wrap)."
 ---
 
 # Session Continuity
@@ -76,7 +76,7 @@ status: [active | paused | blocked | complete]
 | ab-session-wrap | Final update and HEAD stamp, only when STATE.md already exists |
 | ab-resume-session | Read STATE.md to reload context |
 
-**Tracking tasks.** The plan file's checkboxes are the record of progress: tick each one when its task is done and verified, so another session or another tool can continue from there. A host task list, if you have one, may mirror them, but it never replaces them.
+**Tracking tasks.** The plan file's checkboxes are the record of progress: tick each one when its task is done and verified, so another session or tool can continue from there. A host task list never replaces them.
 
 STATE.md summarizes that progress for the handoff; it does not replace the plan's boxes or its progress file. When they disagree, trust the boxes and correct STATE.md from them.
 

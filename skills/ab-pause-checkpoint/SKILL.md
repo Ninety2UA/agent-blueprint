@@ -1,6 +1,6 @@
 ---
 name: ab-pause-checkpoint
-description: "Saves a quick mid-session snapshot when the user steps away: writes a checkpoint of the branch, changes, decisions and next steps through ab-context-checkpoint, and updates the execution state in docs/context/STATE.md (wave progress, task completion, blockers) through ab-session-continuity. Documentation only; the session goes on afterwards. Use when the user wants to pause, take a break, save progress or checkpoint their place for a quick return. Not for the end of a full work session, which needs complete documentation, learnings and cross-session continuity (ab-session-wrap)."
+description: "Saves the user's place for a quick return. Use when the user wants to pause, take a break, step away or save progress. Not for the end of the session (ab-session-wrap)."
 argument-hint: "[optional: reason for pausing]"
 ---
 

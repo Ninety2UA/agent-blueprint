@@ -321,7 +321,7 @@ try:
         spec = importlib.util.spec_from_file_location("pi_source", os.environ["AB_PI_SOURCE"])
         pi_source = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(pi_source)
-        base = Path(os.environ["HOME"]) / ".pi/agent"
+        base = Path(os.environ.get("PI_CODING_AGENT_DIR") or Path(os.environ["HOME"]) / ".pi/agent")
         settings = base / "settings.json"
         data = json.loads(settings.read_text()) if settings.exists() else {"packages": []}
         for item in data.get("packages", []):
@@ -716,7 +716,7 @@ route_pi() {
         i=$((i + 1))
     done
     if [ -n "$same" ]; then run pi update --extension "$same"; else run pi install "$PI_SOURCE"; fi
-    remove_recorded_copy "$HOME/.pi/agent/skills"
+    remove_recorded_copy "${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}/skills"
     success "Pi: agent-blueprint"
 }
 
@@ -879,7 +879,7 @@ if [ -f "$HOME/.agents/skills/.agent-blueprint-install.json" ] && [ "$COPY_DIR_S
         [ "$(real_path "$COPY_DIR")" = "$(real_path "$HOME/.agents/skills")" ]; then
     info "Skipped retiring the shared copy in $HOME/.agents/skills: it is this run's --copy-dir."
 elif [ -f "$HOME/.agents/skills/.agent-blueprint-install.json" ]; then
-    readers=(codex grok pi cursor-agent amp)
+    readers=(codex agy grok pi cursor-agent amp)
     if [ "$hermes_reads_shared" = true ]; then readers+=(hermes); fi
     outside=()
     failed_readers=()

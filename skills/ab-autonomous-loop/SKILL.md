@@ -1,17 +1,17 @@
 ---
 name: ab-autonomous-loop
-description: "Runs a plan's tasks one after another with no human checkpoints: do the next unchecked task, verify it, tick it and commit, retry failures after a written reflection, and stop on a fatal error, a circuit breaker, a risk score or a hard cap. Often started by the pipeline skills. Use when a plan of mostly sequential tasks should run to the end unattended, or the user says to keep going until all of it is done. Not for review checkpoints between batches (ab-executing-plans) or tasks that can run in parallel (ab-orchestrate)."
+description: "Runs a plan's tasks one after another to the end with no checkpoints, stopping on a fatal error or a hard cap. Use when a mostly sequential plan should run unattended or the user says to keep going until it is done. Not for tasks that can run in parallel (ab-orchestrate)."
 metadata:
-  version: "4.3.3"
+  version: "4.4.0"
 ---
 
 # Autonomous Loop
 
 The run ends with every plan task ticked, verified and committed plus a final report, or stopped with a structured escalation that says what blocked it.
 
-**Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`, so run state and the ignore file itself stay out of commits while plans and notes stay tracked.
+**Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`.
 
-**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-autonomous-loop", "version": "4.3.3", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-autonomous-loop.json`. It replaces any older record, and the Working folder step above has already made sure of `.agent-blueprint/.gitignore`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`. The record tells a run, and the smoke test, which skill ran and how; it is not a security control.
+**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-autonomous-loop", "version": "4.4.0", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-autonomous-loop.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
 
 **Verify after every task, not at the end.** A chain of unverified changes is a chain of compounding bugs, and the stop signals below mean something only when each task was checked on its own.
 
@@ -19,7 +19,7 @@ The run ends with every plan task ticked, verified and committed plus a final re
 
 Read the plan. Each task needs a description, a completion check and a checkbox (`- [ ]` pending, `- [x]` done); add missing checkboxes, give a task without a usable check one (`references/loop-details.md` § Task classes), and split a task that would take hours, since a giant task hides its failures. Classify each task as independent, sequential or parallelizable (`references/loop-details.md` § Task classes); hand parallelizable ones to the ab-resolve-in-parallel skill.
 
-**Tracking tasks.** The plan file's checkboxes are the record of progress: tick each one when its task is done and verified, so another session or another tool can continue from there. A host task list, if you have one, may mirror them, but it never replaces them.
+**Tracking tasks.** The plan file's checkboxes are the record of progress: tick each one when its task is done and verified, so another session or tool can continue from there. A host task list never replaces them.
 
 **Pre-flight danger scan (advisory):** before the first task, run the scan in `references/loop-details.md` § Pre-flight danger scan. It routes each hit through the ab-executing-plans decision boundary; missing authority for destruction or publishing stops the run.
 
@@ -52,7 +52,7 @@ After each task, pass or fail, print the report in `references/final-report.md` 
 
 Stop for a fatal error, retries run out on a task others depend on, or a Step 3 signal. Report in `references/final-report.md` § Structured escalation (what you were trying to do, what you tried, what you think the issue is, what you need), so the user gets a decision to make, not debug output. A checkpoint the user asked for every N tasks shows the progress report and asks the same way.
 
-**Asking the user.** Ask with your question tool if you have one, offering at most three options; otherwise ask in plain text with a numbered list. In a headless or unattended run nobody will answer: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
+**Asking the user.** Use your question tool if you have one, with at most three options; otherwise ask in plain text. In a headless or unattended run nobody answers: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
 
 Options: answer or decide, and the loop resumes; revise the plan (the ab-writing-plans skill) and restart; or stop. Default when nobody answers: stop, with progress in the checkboxes and the escalation as the run's final output, because continuing past a stop signal compounds the damage it caught; at a checkpoint, continue, since the Step 3 signals still guard the run.
 

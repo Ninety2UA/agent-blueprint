@@ -18,6 +18,7 @@ Record the start:
 ## Refinement Converged — Iteration [i]/[max]
 - P1: 0 | P2: [n] | P3: [n]
 - Convergence mode: [mode] — criteria met
+- Reviewed: [commit hash, or `working tree`]
 - Total iterations used: [i]
 ```
 

@@ -2,9 +2,8 @@ import { runs } from "eve/events";
 import { defineHook } from "eve/hooks";
 
 // The context monitor on Eve (KTD3): an observer that logs every compaction with the
-// history size it started from. Eve hooks cannot add to the model's context, so the
-// CLI monitor's tool-call and read-streak warnings have no Eve form; the reload after a
-// compaction is the instructions' job. It never cancels a turn.
+// history size it started from. Nothing reaches the model; the reload after a compaction is
+// the instructions' job. It never cancels a turn.
 export default defineHook({
   events: {
     "context.started"(event, ctx) {

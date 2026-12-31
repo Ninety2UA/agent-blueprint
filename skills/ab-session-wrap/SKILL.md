@@ -1,18 +1,18 @@
 ---
 name: ab-session-wrap
-description: "Ends a work session from git history and the file system: shows a summary for the user to confirm, rewrites the Session Continuity section of docs/context/STATUS.md, records durable learnings, updates the status tables, goals, backlog, plans, specs and ADRs the session touched, and commits the docs. Documentation only. Use when the user is wrapping up or ending the session, and suggest it when a session ends without one. Not for a mid-session checkpoint or pause (use ab-pause-checkpoint)."
+description: "Closes a work session: updates status, learnings, goals and backlog from git history and commits the docs. Use when the user is wrapping up or ending the session. Not for a break in the middle (ab-pause-checkpoint)."
 argument-hint: "[optional: focus area]"
 metadata:
-  version: "4.3.3"
+  version: "4.4.0"
 ---
 
 # Session Wrap-Up
 
 Summarize what was done, record what was learned, and update every project document the session affected, so the next session (you, another agent or a human) can pick up where this one stopped by reading the Session Continuity section of `docs/context/STATUS.md`. The wrap is done when the docs are committed and the final report is shown.
 
-**Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`, so run state and the ignore file itself stay out of commits while plans and notes stay tracked.
+**Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`.
 
-**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-session-wrap", "version": "4.3.3", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-session-wrap.json`. It replaces any older record, and the Working folder step above has already made sure of `.agent-blueprint/.gitignore`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`. The record tells a run, and the smoke test, which skill ran and how; it is not a security control.
+**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-session-wrap", "version": "4.4.0", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-session-wrap.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
 
 **Documentation only.** Apart from the working files above, change no source code, tests, configs or infrastructure, since a wrap that edits code ships an unreviewed change; a needed code change goes into BACKLOG.md. Git history and the file system are the ground truth: record only work you can find there. The remaining constraints are in `references/step-checklists.md` § Constraints.
 
@@ -34,7 +34,7 @@ Before writing, answer the questions in `references/step-checklists.md` § Step 
 
 Present the summary in `references/templates.md` § Step 3 summary, with file paths, commit hashes and numbers. Ask whether it is accurate and what to add or correct, and change no file before the answer: the user may know things git does not.
 
-**Asking the user.** Ask with your question tool if you have one, offering at most three options; otherwise ask in plain text with a numbered list. In a headless or unattended run nobody will answer: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
+**Asking the user.** Use your question tool if you have one, with at most three options; otherwise ask in plain text. In a headless or unattended run nobody answers: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
 
 Options: 1. Accurate, update the docs. 2. Correct or add something first. Default when nobody answers: update the docs from the summary as shown, and say in the Step 17 report that nobody confirmed it.
 

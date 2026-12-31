@@ -50,7 +50,7 @@ Wave 3: [Task F]                  ← depends on D and E
 
 A wave runs as many helpers at once as it has tasks, so the host's limit on concurrent helpers bounds how wide a wave can be. Keep each wave within that limit, and on a large plan keep waves reasonably sized rather than as wide as the dependencies allow: past a handful of helpers, integration gets harder and the time saved shrinks. Each implementer sits one level below this session and starts no helpers of its own, since many hosts forbid a helper from starting another.
 
-Claude Code, for example, has no total per session (the 200-subagent total was removed in CLI 2.1.224); it caps concurrent subagents at 20 by default (`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`, 2.1.217) and nesting at a depth of 3 (`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`, 2.1.219). Hosts with a lower limit need narrower waves.
+Claude Code, for example, has no total per session (the 200-subagent total was removed in CLI 2.1.224); it caps concurrent subagents at 64 by default, 32 at 4 GB of memory or less (`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`; 20 before 2.1.349), and nesting at a depth of 3 (`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`, 2.1.219). Hosts with a lower limit need narrower waves.
 
 ## Report format
 

@@ -1,6 +1,6 @@
 ---
 name: ab-swarm-orchestration
-description: "Starts several read-only specialist helpers at once on the same input, each on one dimension such as quality, security, performance or a research angle, then hands all their outputs to a synthesizer that merges them into one report. Use when a thorough review, research, analysis or audit needs several perspectives on one problem, or to compose a custom swarm such as a migration or architecture review. Not for the standard review or research swarm (ab-review-swarm, ab-deep-research), sequential tasks (ab-autonomous-loop), tasks that modify shared state (ab-wave-orchestration), or when one perspective is enough (start a single helper)."
+description: "Sends one input to several read-only specialists, each with its own angle, and merges their reports. Use when a question needs a custom set of perspectives. Not for the standard review or research (ab-review-swarm, ab-deep-research)."
 ---
 
 # Swarm Orchestration
@@ -41,7 +41,7 @@ Hand every output to one synthesizer: the ab-review-swarm skill's findings-synth
 
 Present the synthesized report and offer the next step.
 
-**Asking the user.** Ask with your question tool if you have one, offering at most three options; otherwise ask in plain text with a numbered list. In a headless or unattended run nobody will answer: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
+**Asking the user.** Use your question tool if you have one, with at most three options; otherwise ask in plain text. In a headless or unattended run nobody answers: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
 
 Options: for review findings, fix them with the ab-resolve-in-parallel skill; for research findings, go on to the ab-writing-plans skill; or stop here. Default when nobody answers: stop and return the report for the calling skill or the user to act on.
 

@@ -1,13 +1,11 @@
 ---
 name: ab-using-git-worktrees
-description: "Sets up an isolated git worktree for feature or parallel work: picks the worktree folder (an existing one, then the project instructions file's preference, then asks), checks that a project-local folder is git-ignored, creates the worktree on a new branch, installs dependencies and runs the tests for a clean baseline, and later removes worktrees without force. Use when work needs isolation from the current checkout, when parallel helpers need separate branches, or before running a plan in its own workspace; usually started by other skills such as ab-orchestrate. Not for plain branch creation (use git checkout -b)."
+description: "Sets up an isolated git worktree with a clean test baseline, and removes worktrees safely. Use when work must stay apart from the current checkout or parallel helpers need their own branches. Not for creating a plain branch."
 ---
 
 # Using Git Worktrees
 
 A worktree is a second checkout of the same repository on its own branch, so work can proceed on several branches at once without switching. The skill ends with a worktree in the right folder, git-ignored when it sits inside the project, set up, and with a test baseline you have seen, because isolation is only reliable when the folder choice is systematic and the safety checks run.
-
-**Announce at start:** "I'm using the ab-using-git-worktrees skill to set up an isolated workspace."
 
 ## Directory Selection Process
 
@@ -35,7 +33,7 @@ grep -i "worktree.*director" AGENTS.md CLAUDE.md 2>/dev/null
 
 If no directory exists and the instructions file states no preference, ask where worktrees should go.
 
-**Asking the user.** Ask with your question tool if you have one, offering at most three options; otherwise ask in plain text with a numbered list. In a headless or unattended run nobody will answer: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
+**Asking the user.** Use your question tool if you have one, with at most three options; otherwise ask in plain text. In a headless or unattended run nobody answers: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
 
 Options: `.worktrees/` (project-local, hidden) or `~/.agent-blueprint/worktrees/<project-name>/` (global location). Default when nobody answers: `~/.agent-blueprint/worktrees/<project-name>/`, because it sits outside the project and needs no `.gitignore` change or commit.
 
@@ -73,11 +71,11 @@ project=$(basename "$(git rev-parse --show-toplevel)")
 ```bash
 # LOCATION is the selected directory, with a home path already expanded.
 # For the global default: LOCATION="$HOME/.agent-blueprint/worktrees/$project"
-path="$LOCATION/$BRANCH_NAME"
+worktree_path="$LOCATION/$BRANCH_NAME"   # not "path": zsh ties that name to PATH
 
 # Create worktree with new branch
-git worktree add "$path" -b "$BRANCH_NAME"
-cd "$path"
+git worktree add "$worktree_path" -b "$BRANCH_NAME"
+cd "$worktree_path"
 ```
 
 ### 3. Run Project Setup
@@ -88,7 +86,8 @@ Detect the setup from the project's files rather than hardcoding one, since proj
 if [ -f package.json ]; then npm install; fi                     # Node.js
 if [ -f Cargo.toml ]; then cargo build; fi                       # Rust
 if [ -f requirements.txt ]; then pip install -r requirements.txt; fi   # Python
-if [ -f pyproject.toml ]; then poetry install; fi
+if [ -f uv.lock ]; then uv sync; fi
+if [ -f poetry.lock ] || grep -qs "^\[tool.poetry\]" pyproject.toml; then poetry install; fi
 if [ -f go.mod ]; then go mod download; fi                       # Go
 ```
 
@@ -102,7 +101,7 @@ Run it from the worktree path, and keep every verification command inside it: no
 
 **If tests fail:** report the failures and ask whether to proceed or investigate.
 
-**Asking the user.** Ask with your question tool if you have one, offering at most three options; otherwise ask in plain text with a numbered list. In a headless or unattended run nobody will answer: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
+**Asking the user.** Use your question tool if you have one, with at most three options; otherwise ask in plain text. In a headless or unattended run nobody answers: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
 
 Options: proceed with the failures recorded as the baseline, investigate them first, or stop. Default when nobody answers: start no feature work; keep the worktree, report the failing tests as its baseline, and hand back to the caller.
 
@@ -119,8 +118,11 @@ Ready to implement <feature-name>
 Remove a worktree only after its branch is merged, or on the explicit discard path in ab-finishing-a-development-branch.
 
 ```bash
+git -C <path> -c core.quotePath=false ls-files -oi --exclude-standard | grep -E '(^|/)\.env|^\.agent-blueprint/' | grep -vE '(^|/)node_modules/|^\.agent-blueprint/(\.gitignore$|run/provenance/)'
 git worktree remove <path>
 ```
+
+Git deletes ignored files without a word. Run the first line alone. It lists `.env` files and Blueprint's run files, without the provenance records every skill writes. If it prints anything, keep the worktree, show the list and ask; dependencies and build output can go.
 
 Git refuses a worktree with uncommitted changes, untracked files, or a submodule. That refusal is the safety check, so keep it:
 
@@ -128,5 +130,3 @@ Git refuses a worktree with uncommitted changes, untracked files, or a submodule
 - On refusal, report the state (`git -C <path> status --short`), keep the worktree, and hand back.
 - Do not clean, stash, or commit inside the worktree to make the removal succeed.
 - Delete the branch only after the worktree is gone; git refuses to delete a branch a worktree still holds.
-
-See `references/summary.md` for the quick reference, common mistakes, an example run, red flags and integration.

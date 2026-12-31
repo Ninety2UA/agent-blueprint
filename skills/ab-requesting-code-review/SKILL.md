@@ -1,17 +1,17 @@
 ---
 name: ab-requesting-code-review
-description: "Runs a fast single-reviewer code review: picks a guarded review range (one task's commit, a whole branch from its merge base, or the working tree in no-commit mode), hands it with the plan to the code-reviewer helper, and acts on the Critical, Important and Suggestion findings it returns. Use when a task or bug fix is finished, before committing or merging, when stuck, or when the user asks to review or check recent changes. Not for a multi-perspective or thorough review, or a change with a risk its size rule names (auth, money, a schema or migration, rewritten records, a changed public interface): ab-review-swarm."
+description: "Gets one fresh reviewer's findings on a commit, branch or working tree. Use when a task is finished, before merging, or when the user asks for a check of recent changes. Not for large or risky changes such as auth, money or schemas (ab-review-swarm)."
 metadata:
-  version: "4.3.3"
+  version: "4.4.0"
 ---
 
 # Requesting Code Review
 
 The outcome is one well-defined range of changes reviewed by the code-reviewer helper, with each finding fixed, noted for later, or answered with technical reasoning. Reviewing early and often catches an issue before later work builds on it.
 
-**Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`, so run state and the ignore file itself stay out of commits while plans and notes stay tracked.
+**Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`.
 
-**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-requesting-code-review", "version": "4.3.3", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-requesting-code-review.json`. It replaces any older record, and the Working folder step above has already made sure of `.agent-blueprint/.gitignore`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`. The record tells a run, and the smoke test, which skill ran and how; it is not a security control.
+**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-requesting-code-review", "version": "4.4.0", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-requesting-code-review.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
 
 ## When to review
 
@@ -71,7 +71,7 @@ One fresh reviewer pass per review, though fix commits extend the range: re-chec
 
 ## 3. Act on the findings
 
-- Fix Critical issues immediately, and Important ones before proceeding: the next task builds on whatever is left unfixed. Re-check them as step 2 says.
+- Fix Critical issues immediately, and Important ones before proceeding: the next task builds on whatever is left unfixed. Re-check them as step 2 says. A fix that loosens a security or safety check needs the user's approval first; when nobody answers, leave it open and report it.
 - Note Suggestions for later.
 - When the reviewer is wrong, push back with technical reasoning: show the code or tests that prove it works, or ask the reviewer to clarify. Valid technical feedback gets fixed, not argued with.
 - Skip no review because the change "is simple"; simple changes are where unchecked assumptions hide.

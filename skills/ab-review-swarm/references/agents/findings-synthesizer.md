@@ -80,7 +80,7 @@ Assign final priority based on actual impact:
 | **P2 — Important** | Performance issue at scale, missing error handling, test gap on critical path, architectural concern | Should fix before merge |
 | **P3 — Suggestion** | Code style, minor optimization, nice-to-have improvement, documentation | Fix if time allows, or add to backlog |
 
-Route the surviving findings by tier into the report sections: `present` → Decisions Required (before the main findings, since they may change how the rest is resolved), `safe_auto` → Auto-Fixable with its count, `gated_auto` → the P1/P2/P3 sections grouped by file, `advisory` → Advisory last. **Tier validation:** a `safe_auto` finding that touches auth, payments or data mutations is promoted to gated_auto; a `present` finding with only one viable approach is demoted to gated_auto. The Recommended Fix Order follows dependencies: chain roots first, dependents after them if the root is Applied and skipped if it is Deferred or Skipped.
+Route the surviving findings by tier into the report sections: `present` → Decisions Required (before the main findings, since they may change how the rest is resolved), `safe_auto` → Auto-Fixable with its count, `gated_auto` → the P1/P2/P3 sections grouped by file, `advisory` → Advisory last. **Tier validation:** a `safe_auto` finding that touches auth, payments or data mutations is promoted to gated_auto; a `present` finding with only one viable approach is demoted to gated_auto, except a fix that loosens a security or safety check: it stays `present` and its action is Defer, whatever the tables above say. The Recommended Fix Order follows dependencies: chain roots first, dependents after them if the root is Applied and skipped if it is Deferred or Skipped.
 
 ## Output Format
 

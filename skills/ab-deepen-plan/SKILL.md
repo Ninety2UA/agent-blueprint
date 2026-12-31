@@ -1,14 +1,12 @@
 ---
 name: ab-deepen-plan
-description: "Enriches an existing plan with research: five read-only helpers run in parallel (prior solutions, best practices, current framework docs, the files and dependencies the change touches, git history), their findings go under each plan section as Research Notes without changing its tasks or order, and a plan-checker flags conflicts with the plan's approach. Use when a plan exists but is thin on framework detail, prior art or constraints (suggest it before execution starts), or when the user asks to deepen, enrich, research or flesh out a plan. Not for writing a plan when none exists (ab-writing-plans) or research without a plan (ab-deep-research)."
+description: "Adds research notes to an existing plan and flags conflicts with its approach. Use when a plan is thin on framework detail, prior art or constraints, or the user asks to deepen or flesh out a plan."
 argument-hint: "[path to plan file]"
 ---
 
 # Deepen Plan — Parallel Plan Enrichment
 
 Research helpers run in parallel to enrich an existing plan with deeper context, best practices, prior solutions and framework-specific guidance. The run is done when the plan file carries research notes under the sections the research informed, any conflict is flagged in the plan, and the report is out. Deepening adds context to a plan; it never re-plans it.
-
-**Announce at start:** "Deepening plan with parallel research helpers."
 
 ## Step 1: Load the Plan
 
@@ -38,8 +36,6 @@ Prompt files and inputs. Each helper also gets the plan content and returns its 
 - `references/agents/framework-docs-researcher.md`: current documentation for [frameworks referenced in plan], focused on API patterns, version constraints and gotchas.
 - `references/agents/codebase-context-mapper.md`: all files and dependencies affected by [feature description], with integration points, shared utilities and potential conflicts.
 - `references/agents/git-history-analyzer.md`: git history of the files the plan references ([file list]): patterns, past refactors and contributors.
-
-**Lower effort.** This step is safe at lower effort. If your host lets you set effort for a single helper, you may start this one lower, unless the user asked for their level everywhere; otherwise it runs at the session's level. Never switch models to save effort.
 
 ## Step 4: Collect and Merge
 
@@ -71,7 +67,7 @@ Update the plan file with enriched content, then report in the format in `refere
 
 **Called standalone** (the user asked for it directly): offer execution, ending with "Ready to execute. Which approach?"
 
-**Asking the user.** Ask with your question tool if you have one, offering at most three options; otherwise ask in plain text with a numbered list. In a headless or unattended run nobody will answer: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
+**Asking the user.** Use your question tool if you have one, with at most three options; otherwise ask in plain text. In a headless or unattended run nobody answers: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
 
 Default when nobody answers: stop here (option 3), with the plan path and the report in the output, and start nothing, because the run was asked to deepen the plan and executing it is a separate decision. Options:
 1. **Subagent-driven, in this session**, with the ab-subagent-driven-development skill: a fresh helper per task and a review between tasks. Good for hands-on oversight.

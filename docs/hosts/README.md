@@ -6,8 +6,8 @@ The last row is the hosted option: the same skills as an agent on Vercel's Eve f
 
 | Host | Binary | Install route | Hooks | Helpers | Manual-only enforced | Headless posture |
 |---|---|---|---|---|---|---|
-| [Claude Code](claude-code.md) | `claude` | `claude plugin marketplace add`, then `claude plugin install` | yes (10 handlers) | yes | yes | `-p --permission-mode auto` |
-| [Codex](codex.md) | `codex` | `codex plugin marketplace add`, then `codex plugin add`, then trust in `/hooks` | yes (5 handlers, after trust in `/hooks`) | yes | yes | `exec -s workspace-write`, network on, `.git` read-only |
+| [Claude Code](claude-code.md) | `claude` | `claude plugin marketplace add`, then `claude plugin install` | yes (9 handlers) | yes | yes | `-p --permission-mode auto` |
+| [Codex](codex.md) | `codex` | `codex plugin marketplace add`, then `codex plugin add`, then trust in `/hooks` | yes (4 handlers, after trust in `/hooks`) | yes | yes | `exec -s workspace-write`, network on, `.git` read-only |
 | [Antigravity](antigravity.md) | `agy` | `agy plugin install` with the GitHub URL | no | yes | not verified | `-p --dangerously-skip-permissions` (unguarded) |
 | [Grok Build](grok-build.md) | `grok` | `grok plugin install`, even beside Claude Code | no | yes | yes | `-p --always-approve --sandbox workspace` |
 | [Pi](pi.md) | `pi` | `pi install git:github.com/Ninety2UA/agent-blueprint` | no | with `pi-subagents` | yes | `-p --approve` (unguarded) |

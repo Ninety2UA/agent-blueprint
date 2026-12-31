@@ -30,6 +30,9 @@ if [ -t 0 ]; then INPUT="{}"; else INPUT=$(cat); fi
 . "$(dirname "${BASH_SOURCE[0]}")/host.sh"
 require_host "$INPUT" claude
 
+# Use only a cache this machine wrote; a foreign one is neither read nor changed.
+if foreign_cache; then exit 0; fi
+
 # The blueprint's working folder carries its own ignore file; write it before the
 # first write under .agent-blueprint/, as the skills' Working folder step does.
 ensure_ignore() {
@@ -51,6 +54,7 @@ dbg "fired"
 URL=$(printf '%s' "$INPUT" | jq -r '.tool_input.url // empty' 2>/dev/null || true)
 if [ -z "$URL" ]; then dbg "no url in tool_input, exit"; exit 0; fi
 dbg "url=$URL"
+cacheable_url "$URL" || { dbg "not a public https host, exit"; exit 0; }
 
 # Cache key is sha256(URL), truncated to 128 bits.
 hash_key() {
@@ -66,6 +70,11 @@ CACHE_FILE="$CACHE_DIR/$(hash_key "$URL").json"
 
 if [ ! -f "$CACHE_FILE" ]; then dbg "no cache file at $CACHE_FILE, exit"; exit 0; fi
 dbg "cache file exists: $CACHE_FILE"
+
+# Serve an entry only for exactly this URL.
+if [ "$(jq -r '.url // empty' "$CACHE_FILE" 2>/dev/null || true)" != "$URL" ]; then
+  dbg "entry belongs to another url, bypass"; exit 0
+fi
 
 FETCHED_AT=$(jq -r '.fetched_at // 0' "$CACHE_FILE" 2>/dev/null || echo 0)
 ORIGINAL_PROMPT=$(jq -r '.prompt // empty' "$CACHE_FILE" 2>/dev/null || true)
@@ -83,7 +92,7 @@ HEADERS=()
 [ -n "$LAST_MOD" ] && HEADERS+=(-H "If-Modified-Since: $LAST_MOD")
 
 STATUS=$(curl -sI -o /dev/null -w "%{http_code}" \
-  --max-time 5 -L \
+  --max-time 5 --no-location --proto "=https" \
   "${HEADERS[@]}" \
   "$URL" 2>/dev/null || echo "000")
 dbg "revalidation HEAD status=$STATUS"

@@ -120,7 +120,7 @@ class Installer(InstallerHarness):
 
     def test_shared_warning_names_all_unselected_readers(self):
         copy = self.earlier_copy(".agents/skills", "ab-quick-fix")
-        readers = ("codex", "grok", "pi", "cursor-agent", "amp")
+        readers = ("codex", "agy", "grok", "pi", "cursor-agent", "amp")
         for tool in ("claude", *readers):
             self.fake_tool(tool)
         code, out = self.run_install("--only", "claude")

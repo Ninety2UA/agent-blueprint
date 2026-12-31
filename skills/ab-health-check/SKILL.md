@@ -1,6 +1,6 @@
 ---
 name: ab-health-check
-description: "Runs a project health check across eight areas (build, tests, lint, dependencies, convention compliance, documentation freshness, backlog, git) with the commands from docs/context/CONVENTIONS.md, then reports a status table, the items that need attention and the next actions. Use when the user asks how the project is doing, whether everything is working or passing (including just the build or the tests), or wants diagnostics across the whole project. Not for a progress or status update (ab-project-status) or for debugging one failing test or error (ab-systematic-debugging)."
+description: "Runs the project's build, tests, lint, dependency, docs and git checks and reports a status table. Use when the user asks whether everything is working or passing. Not for progress or priorities (ab-project-status) or one failing test (ab-systematic-debugging)."
 ---
 
 # Health Check — Project Health Assessment
@@ -108,6 +108,6 @@ git branch --merged main | grep -v main | grep -v '*'
 
 Present the report, then offer to address the findings.
 
-**Asking the user.** Ask with your question tool if you have one, offering at most three options; otherwise ask in plain text with a numbered list. In a headless or unattended run nobody will answer: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
+**Asking the user.** Use your question tool if you have one, with at most three options; otherwise ask in plain text. In a headless or unattended run nobody answers: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
 
 Options: 1. address the items needing attention, most critical first; 2. address only the items the user picks; 3. leave everything as it is. Default when nobody answers: option 3, because a health check reports and changes nothing unasked.

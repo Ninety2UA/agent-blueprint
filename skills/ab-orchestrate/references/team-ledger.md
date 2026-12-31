@@ -50,6 +50,8 @@ The lead session is the only writer of the ledger. Helpers never edit it: they r
 
 ## Building waves
 
+Run `git status --short -uall` before every wave, and again when its helpers return. Edits there before the first wave, and later ones that neither a helper reported nor you made, are the user's: list them under Notes, keep them out of every commit, and when a task owns one of those files, ask before starting (default when nobody answers: mark that task `blocked`).
+
 1. Read the helper limit for your host from `references/host-limits.tsv`: the `interactive` column in an interactive session, `headless` in a headless one. A `-` means no documented cap. The wave size is the smaller of that limit and the run's setting (default 4). An unlisted host gets 2. Without helpers, the wave size still applies; the tasks of a wave then run one after another.
 2. A task is ready when every task in its Needs column is `done`.
 3. Fill the next wave from the ready tasks in plan order. Add a task only if no task already in the wave shares one of its files, and stop at the wave size. A task that is left out waits for the next wave.
@@ -84,10 +86,10 @@ Some hosts' sandboxes block `.git` writes, and creating a worktree writes there 
 
 When every helper in a wave has returned:
 
-1. For each `DONE` task, run its acceptance checks, then integrate it (above) and set its Result to the commit. If the host left the task's worktree and branch behind, remove them with git's own worktree and branch commands once the commit is on the run's branch, so later runs start clean.
+1. For each `DONE` task, run its acceptance checks, then integrate it (above) and set its Result to the commit. If the host left the task's worktree and branch behind, remove them once the commit is on the run's branch, checking ignored files first as ab-using-git-worktrees § Removing a Worktree says, so later runs start clean.
 2. Append each note a helper returned to Notes, tagged with the wave and task.
 3. Record any `NEEDS_INPUT` decision under Decisions, and send the decision back as the Worker Failure Protocol in the coordinator says.
-4. Run the wave check (the integration verifier) and record its verdict on the wave's line.
+4. When the wave changed a lockfile, install from it (`npm ci` or its equivalent). Then run the wave check (the integration verifier) and record its verdict on the wave's line.
 5. Build the next wave.
 
 The lead alone integrates, commits and runs the authoritative tests. A helper's own test run is evidence, not a verdict.

@@ -57,7 +57,7 @@ ls -la *.tmp *.bak *~ 2>/dev/null
 ```
 
 **Actions:**
-- If feature worktrees exist and the branch was merged, remove them: `git worktree remove <path>`
+- If feature worktrees exist and the branch was merged, remove them as ab-using-git-worktrees § Removing a Worktree says: a plain `git worktree remove` deletes ignored files such as `.env`
 - If worktrees are still in progress, document them in Session Continuity ("worktree at .worktrees/feat-auth still active")
 - Remove only disposable temp/backup files this skill created. Keep pre-existing or user-owned files unless the user's own messages request or confirm their removal; a filename ending in `.tmp` or `.bak` is not consent. With no answer, list and keep them.
 - If completed plans should be archived, add a completion note at the top rather than moving/deleting them
@@ -202,8 +202,8 @@ git log --diff-filter=D --name-only --since="8 hours ago" --format=""
 git branch --show-current
 
 # Test status (if test command is known from CONVENTIONS.md)
-# [test command] 2>&1 | tail -5
+# log=$(mktemp); [test command] > "$log" 2>&1; echo "exit $?"; tail -5 "$log"
 
 # Build status (if build command is known)
-# [build command] 2>&1 | tail -5
+# log=$(mktemp); [build command] > "$log" 2>&1; echo "exit $?"; tail -5 "$log"
 ```

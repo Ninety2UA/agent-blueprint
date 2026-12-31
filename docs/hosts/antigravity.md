@@ -32,8 +32,8 @@ Set up a project: `/ab-project-start` in a session. The README's [Set up your pr
 
 ## What is missing or different
 
-- Hooks: none. The blueprint ships no `hooks.json` for Antigravity, so the five hook effects are absent: the session-start pointer to `docs/context/STATUS.md` (Antigravity has no session-start event in any case), the injection scanner on writes, the commit-message check, the ship-pipeline Stop guard and the Agent Teams gates. Nothing else depends on them. Per a third-party report, `PreToolUse` hooks do not fire under `--dangerously-skip-permissions` anyway.
-- Helpers: `invoke_subagent`, asynchronous and parallel, started fresh without the parent's history; a helper's workspace can be a git worktree (`branch` mode). No documented cap.
+- Hooks: none. The blueprint ships no `hooks.json` for Antigravity, so the five hook effects are absent: the session-start pointer to `docs/context/STATUS.md` (Antigravity's own `SessionStart` event reaches plugins through its Agent Plugins hooks, which the blueprint does not ship), the injection scanner on writes, the commit-message check, the ship-pipeline Stop guard and the Agent Teams gates. Nothing else depends on them. Per a third-party report, `PreToolUse` hooks do not fire under `--dangerously-skip-permissions` anyway.
+- Helpers: `invoke_subagent`, asynchronous and parallel, started fresh without the parent's history; a helper's workspace can be a git worktree (`branch` mode). No documented cap; subagents nest 5 deep since 1.6 (10 before) and cannot ask you anything.
 - Team work: no cap in `host-limits.tsv`; worktree isolation. Antigravity's Teamwork mode (`/teamwork-preview`) is paid, in preview and opens with a user interview, so no skill drives it.
 - Catalog budget: Antigravity lists skills to the model only up to a context budget and names the ones it left out. On the build machine, with 237 skills from other plugins and `~/.gemini/config/skills` installed, 1.3.0 left out 48 of the 53 `ab-` skills (2026-10-06). A left-out skill does not load even by name: a headless `/ab-build-pipeline` reached the model as plain text, and Gemini built the feature without the pipeline or its provenance record, which is why the smoke test's build and debug cells failed on that machine. With only the blueprint installed, every cell that applies passes on 1.3.1, build and debug included, and review and debug run their helper steps inline (verified 2026-10-07 on the release commit in a clean profile; `tests/smoke/README.md` § A clean profile for a capped catalog). If `ab-` skills are missing, keep fewer skills in `~/.gemini/config/skills` and fewer plugins enabled (`agy plugin disable <name>`; whether a disabled plugin stops counting is not verified).
 - Questions: `ask_question`, a blocking question tool (not in the vendor docs; not verified); a headless run takes the documented default.
@@ -58,7 +58,7 @@ Nothing beyond the host's own terms is known.
 ## Paths to avoid
 
 - `.claude/`: not read by Antigravity (per a third-party report), and v4 keeps working files under `.agent-blueprint/`.
-- `~/.agents/skills`: not scanned, so a skills copy there does not reach Antigravity.
+- `~/.agents/skills`: scanned since 1.5.16, so a skills copy there lists every skill twice beside the plugin.
 - `.claude-plugin/`: not read natively; `agy plugin import claude` converts a Claude Code install, which would give you a second copy.
 - `hooks/hooks.json` and a root `hooks.json`: neither is present in this plugin.
 

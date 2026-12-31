@@ -228,12 +228,12 @@ def edit_copy(copy, rel_path, pattern, replacement):
 
 
 class DriftGateCodexCount(unittest.TestCase):
-    def description(self, hooks=5, skills=53):
+    def description(self, hooks=4, skills=53):
         return run_drift_on_copy(lambda copy: edit_copy(
             copy, ".codex-plugin/plugin.json", r"\d+ skills and \d+ hooks",
             "%d skills and %d hooks" % (skills, hooks)))
 
-    def test_five_codex_hooks_pass(self):
+    def test_four_codex_hooks_pass(self):
         code, out = self.description()
         self.assertEqual(code, 0, out)
 
@@ -241,12 +241,12 @@ class DriftGateCodexCount(unittest.TestCase):
         code, out = self.description(hooks=10)
         self.assertEqual(code, 1, out)
         self.assertIn(".codex-plugin/plugin.json", out)
-        self.assertIn("expected 53 skills / 5 hooks, found 53 / 10", out)
+        self.assertIn("expected 53 skills / 4 hooks, found 53 / 10", out)
 
     def test_wrong_codex_skill_count_fails(self):
         code, out = self.description(skills=52)
         self.assertEqual(code, 1, out)
-        self.assertIn("expected 53 skills / 5 hooks, found 52 / 5", out)
+        self.assertIn("expected 53 skills / 4 hooks, found 52 / 4", out)
 
     def test_codex_counts_commands_not_groups_or_other_handler_types(self):
         def change(copy):
@@ -258,7 +258,7 @@ class DriftGateCodexCount(unittest.TestCase):
                 json.dump(data, fh)
         code, out = run_drift_on_copy(change)
         self.assertEqual(code, 1, out)
-        self.assertIn("expected 53 skills / 6 hooks, found 53 / 5", out)
+        self.assertIn("expected 53 skills / 5 hooks, found 53 / 4", out)
 
     def test_missing_codex_count_claim_fails(self):
         code, out = run_drift_on_copy(lambda copy: edit_copy(

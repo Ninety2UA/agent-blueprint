@@ -1,6 +1,6 @@
 ---
 name: ab-changelog-generation
-description: "Generates release notes from git history in Keep a Changelog format: finds the range since the last release tag, sorts the commits into Added, Changed, Deprecated, Removed, Fixed and Security, rewrites them for users with breaking changes and PR links, and adds the entry to CHANGELOG.md. Use when preparing a release or version tag, writing release notes for stakeholders, updating CHANGELOG.md, or answering what changed since the last release. Not for a session summary (ab-session-wrap) or a PR description (ab-pr-workflow)."
+description: "Writes release notes and the CHANGELOG.md entry from git history. Use when preparing a release or version tag, or when the user asks what changed since the last one."
 argument-hint: "[optional: version number or tag range]"
 ---
 

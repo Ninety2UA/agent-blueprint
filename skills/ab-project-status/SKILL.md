@@ -1,6 +1,6 @@
 ---
 name: ab-project-status
-description: "Reports where the project stands: reads docs/context/STATUS.md (its Session Continuity section first), GOALS.md, BACKLOG.md and the git state, then presents the code state, work in flight, goal progress, what needs attention and the top three next actions with reasons. Use when the user asks for status, an overview or summary, what is going on, what is next or what the priorities are, or wants to get oriented at the start of a session. Not for resuming a prior session's tasks (ab-resume-session), a build, test and lint health check (ab-health-check), or setting up a new project (ab-project-start)."
+description: "Reports where the project stands, goal progress and the top next actions. Use when the user asks for status, an overview, priorities or what comes next. Not for continuing earlier work (ab-resume-session) or a build and test check (ab-health-check)."
 ---
 
 # Project Status

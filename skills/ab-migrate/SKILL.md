@@ -1,6 +1,6 @@
 ---
 name: ab-migrate
-description: "Cleans an old Agent Blueprint install out of a project so v4 runs alone: finds the v3 plugin and the v2/v3 copies (.claude/skills, agents, commands and hooks copied by install.sh --legacy, scripts/ship.sh, the old manifest, ship state files), shows the list, asks once, removes only the blueprint's own files, renames CLAUDE.md to AGENTS.md with a one-line CLAUDE.md that imports it, and prints the uninstall command for the v3 plugin. Use when the user asks to migrate a project from claude-code-blueprint or an in-project blueprint copy to Agent Blueprint v4. Not for a project's own dependencies or for anything the blueprint did not install."
+description: "Moves a project off an old Agent Blueprint install (v2 or v3 files copied into it, or the claude-code-blueprint plugin) to v4. Use when the user asks to migrate a project to Agent Blueprint v4."
 disable-model-invocation: true
 argument-hint: "[project directory, default: the current one]"
 ---
@@ -8,8 +8,6 @@ argument-hint: "[project directory, default: the current one]"
 # Migrate a project to v4
 
 The project ends up with one blueprint: the v4 skills from the tool's own install, none of the v3 copies, and an `AGENTS.md` that every tool reads. Files the blueprint did not install are never touched, so a project's own skills, agents, hooks and scripts stay where they are.
-
-Say at the start: "Checking this project for Agent Blueprint v3 traces."
 
 ## Step 1: Find the traces
 
@@ -29,7 +27,7 @@ If it prints `nothing to migrate` (its exit code is then 3, not an error), say s
 
 Show the report as it is. Then check that v4 is installed (the ab-project-start skill answers to its name, or the tool's plugin list shows `agent-blueprint`); if it is not, say the project would be left with no blueprint, name the installer (`install.sh` from a checkout, or the tool's own plugin command) and stop.
 
-**Asking the user.** Ask with your question tool if you have one, offering at most three options; otherwise ask in plain text with a numbered list. In a headless or unattended run nobody will answer: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
+**Asking the user.** Use your question tool if you have one, with at most three options; otherwise ask in plain text. In a headless or unattended run nobody answers: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
 
 Options: apply the list, apply it but keep `CLAUDE.md` as it is, or stop. Default when nobody answers: stop, change nothing, and set the run state to `needs-human` if there is one, because deleting files is the user's call and a wrong deletion cannot be undone.
 

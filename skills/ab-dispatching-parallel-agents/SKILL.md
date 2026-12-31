@@ -1,6 +1,6 @@
 ---
 name: ab-dispatching-parallel-agents
-description: "Splits two or more independent problems into one focused helper each, all started at once, each with its own scope, goal, constraints and expected output, then reviews and integrates what they return. Use when several unrelated failures (different test files, subsystems or bugs), independent code changes or separate analyses can proceed at the same time, usually as a step inside another skill. Not for work that touches shared state or a whole plan run as team work (ab-orchestrate), or for a single task, which is quicker done directly."
+description: "Gives each of several independent problems its own helper, all at once, and integrates the results. Use when unrelated failures, separate analyses or independent changes can proceed at the same time. Not for a whole plan (ab-orchestrate)."
 ---
 
 # Dispatching Parallel Agents

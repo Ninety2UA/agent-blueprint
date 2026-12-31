@@ -165,13 +165,12 @@ After all documentation updates are complete:
 
 ```bash
 git add BACKLOG.md docs/
-git commit -m "docs: session wrap-up YYYY-MM-DD — [one-line summary of session work]"
+git commit -F - <<'EOF'
+docs: session wrap-up YYYY-MM-DD — [one-line summary of session work]
+EOF
 ```
 
-If ADRs were created, mention them in the commit message:
-```bash
-git commit -m "docs: session wrap-up YYYY-MM-DD — [summary]. ADR-NNN: [decision title]"
-```
+The quoted heredoc keeps backticks and `$` in the summary from running. If ADRs were created, end the line with `ADR-NNN: [decision title]`.
 
 ## Constraints
 

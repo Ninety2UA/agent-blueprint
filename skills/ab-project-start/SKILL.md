@@ -1,6 +1,6 @@
 ---
 name: ab-project-start
-description: "Sets up a project for Agent Blueprint: scaffolds AGENTS.md, a one-line CLAUDE.md that imports it, docs/context/ and BACKLOG.md by merging into what exists (never overwriting), then fills in conventions, goals and status from the codebase and a short conversation. Use when starting a new project or adopting the blueprint in an existing one, when the user asks to initialize, set up or bootstrap, or when docs/context/ is missing. Not for a status update (ab-project-status) or resuming earlier work (ab-resume-session)."
+description: "Sets up a project for Agent Blueprint: AGENTS.md, docs/context/ and BACKLOG.md, merged into what exists. Use when starting a project, adopting the blueprint in one, or docs/context/ is missing."
 argument-hint: "[project directory]"
 ---
 
@@ -16,7 +16,7 @@ Keep it to two or three exchanges with the user: learn everything you can from t
 
 Run `scripts/scaffold.py` through `python3`, with no folder argument; add one only when the user named a folder. Without one, it refuses home and `/`; a non-empty folder outside any git work tree gets a dry run and exit 3 without writes. Repo subfolders report their git top level.
 
-**Asking the user.** Ask with your question tool if you have one, offering at most three options; otherwise ask in plain text with a numbered list. In a headless or unattended run nobody will answer: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
+**Asking the user.** Use your question tool if you have one, with at most three options; otherwise ask in plain text. In a headless or unattended run nobody answers: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
 
 On exit 3, show the dry run and ask for confirmation; if it refuses home or `/`, ask for the project folder. After a yes or a folder, rerun with it named. Default when nobody answers: stop and say how to name a folder. Other non-zero exits: stop and show the error.
 
@@ -39,7 +39,7 @@ A manifest already tells you the language, runtime, dependencies and usually the
 
 ## Step 2: Ask what the files cannot tell you
 
-**Asking the user.** Ask with your question tool if you have one, offering at most three options; otherwise ask in plain text with a numbered list. In a headless or unattended run nobody will answer: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
+**Asking the user.** Use your question tool if you have one, with at most three options; otherwise ask in plain text. In a headless or unattended run nobody answers: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
 
 Group the questions into one message. For a new project: what it is (one sentence), the stack, the testing setup, and the top two or three goals. For an existing one: confirm what you inferred ("This is a TypeScript project on Node 22 with Vitest; is that right?") and ask for current priorities and any conventions not visible in the code. In both cases: the test, lint and dev commands if the files did not show them, anything that must never be touched, and whether the user works alone or with a team.
 
@@ -53,7 +53,7 @@ Fill in `docs/context/CONVENTIONS.md`: the stack with versions, the lint, format
 
 Fill in `docs/context/GOALS.md`: the objectives with measurable success criteria, a priority for each (P0 to P3), and non-goals if any came up. Keep it to one screen, since it is read whenever work is prioritized.
 
-**Asking the user.** Ask with your question tool if you have one, offering at most three options; otherwise ask in plain text with a numbered list. In a headless or unattended run nobody will answer: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
+**Asking the user.** Use your question tool if you have one, with at most three options; otherwise ask in plain text. In a headless or unattended run nobody answers: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
 
 Ask the user to confirm the priorities in one question. Default when nobody answers: keep the order the user gave, or the order of the goals as written, and mark the priorities as unconfirmed.
 

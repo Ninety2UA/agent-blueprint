@@ -12,7 +12,7 @@ Each reviewer writes the **full finding set** as JSON to a workspace path suppli
 .agent-blueprint/review-runs/{run_id}/{reviewer_name}.json
 ```
 
-This file contains every required field — the long prose fields (`why_it_matters`, `evidence`) live here, not in the orchestrator's context. If the write fails, continue: the compact return below still provides everything synthesis needs to merge and route.
+This file contains every required field — the long prose fields (`why_it_matters`, `evidence`) live here, not in the orchestrator's context. If the write fails, return every field of each finding instead of the compact set below, and say in `residual_risks` that the artifact was not written; otherwise the impact and evidence are lost.
 
 ### 2. Compact return (merge-tier fields only) — returned to the orchestrator
 
@@ -76,7 +76,7 @@ These are validation failures; synthesis rejects non-conforming output:
 
 - You are operationally read-only. The one permitted write is the artifact file at `.agent-blueprint/review-runs/{run_id}/{reviewer_name}.json`. Do not edit project files, change branches, commit, push, create PRs, or otherwise mutate the checkout.
 - You are a leaf reviewer inside an already-running ab-review-swarm. Do not invoke other skills or agents. Perform your analysis directly and return findings in the required format only.
-- If the run id is empty or absent, skip the artifact write entirely — the compact return is sufficient.
+- If the run id is empty or absent, skip the artifact write and return every field of each finding instead of the compact set.
 - Set `reviewed` to `true` only when you read the diff and checked it against your focus; set `files_read` to the number of changed files you actually read. If you could not see the diff, ran out of time or stopped early, return `reviewed: false` with the reason in `residual_risks`: an empty `findings` array then means "not reviewed", never "clean".
 - If you reviewed and found no issues, return an empty `findings` array with `reviewed: true`. Still populate `residual_risks` and `testing_gaps` if applicable.
 

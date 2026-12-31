@@ -1,6 +1,6 @@
 ---
 name: ab-plugin-update
-description: "Upgrades the Agent Blueprint plugin itself to its latest release: finds how Agent Blueprint was installed in the current tool, runs or shows that tool's own plugin manager command (Claude Code, Codex and the other supported tools), re-runs install.sh for copy installs, then checks the installed version against the latest release. Use when the user asks to upgrade, refresh or reinstall Agent Blueprint itself. Not for a project's own dependencies (ab-dependency-management) or for cleaning an old in-project v2 copy out of a repository."
+description: "Upgrades the Agent Blueprint plugin itself through the tool it was installed with. Use when the user asks to upgrade, refresh or reinstall Agent Blueprint."
 disable-model-invocation: true
 ---
 
@@ -9,8 +9,6 @@ disable-model-invocation: true
 Brings the installed Agent Blueprint up to its latest release through the tool's own installer, or through `install.sh` for copy installs. Done means: the installed version equals the version on the repository's `main` branch, and the user knows to reload.
 
 The skill copies nothing into a plugin cache and writes no tool's registry files by hand: those formats belong to each tool and change between releases, and a hand-written entry can leave the tool loading a stale copy. It never pipes a download into a shell either; it runs an installer only from a checkout it has just cloned, so the user and the tool's own guard can see what runs.
-
-Say at the start: "Upgrading Agent Blueprint..."
 
 ## Step 1: Find the install route
 
@@ -39,7 +37,7 @@ Note the installed version: for Claude Code use `claude plugin list --json` (the
 
 If the folder fits no row, ask which route applies.
 
-**Asking the user.** Ask with your question tool if you have one, offering at most three options; otherwise ask in plain text with a numbered list. In a headless or unattended run nobody will answer: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
+**Asking the user.** Use your question tool if you have one, with at most three options; otherwise ask in plain text. In a headless or unattended run nobody answers: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
 
 Options: 1. the tool's plugin or skill manager; 2. a copy install, so re-run `install.sh`; 3. show the command for every route and change nothing. Default when nobody answers: option 3.
 

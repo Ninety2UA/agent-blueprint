@@ -9,7 +9,7 @@ Nothing else you run or edit changes the project. That rules out:
 - Creating or writing files outside `.agent-blueprint/`
 - Editing code
 - Changing content with echo, cat, sed or awk
-- Installing dependencies (npm install, pip install)
+- Installing dependencies (npm install, pip install), except from the lockfile as it stands (`npm ci`) after a wave changed it, so the checks run on what the wave committed
 - Any other change to the codebase
 
 A change the lead makes lands in files a worker owns, outside any task's checks and commit, and fills the lead's context with detail that crowds out the coordination. So when you are about to change a file, put the change in a task packet and hand it to a worker, even when it is one small fix. The one case where you implement is the Helper step's fallback: when you cannot start helpers at all, carry out each task packet yourself, one task at a time, and still verify each wave as below.
@@ -83,7 +83,7 @@ Report the execution plan:
 
 If autonomous, proceed immediately. If supervised, ask the user to approve the strategy before any worker starts (§ Question Format).
 
-**Asking the user.** Ask with your question tool if you have one, offering at most three options; otherwise ask in plain text with a numbered list. In a headless or unattended run nobody will answer: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
+**Asking the user.** Use your question tool if you have one, with at most three options; otherwise ask in plain text. In a headless or unattended run nobody answers: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
 
 Options: approve and start, adjust the strategy first, or stop. Default when nobody answers: approve and start with the strategy as announced.
 
@@ -111,8 +111,6 @@ Check the wave's combined output before the next wave starts.
 
 Prompt: `references/agents/integration-verifier.md`. Inputs: the wave number, the commit the wave started from (in no-commit mode, the files the wave's tasks own), and each completed task with its worker's summary.
 
-**Lower effort.** This step is safe at lower effort. If your host lets you set effort for a single helper, you may start this one lower, unless the user asked for their level everywhere; otherwise it runs at the session's level. Never switch models to save effort.
-
 If integration fails, hand each issue to a fix worker as its own task packet (§ Start the Wave's Workers), then verify the wave again. Record the verdict on the wave's line in the ledger, and build the next wave only when it passes.
 
 ### During Execution
@@ -134,7 +132,7 @@ Judge progress by artifacts, not the clock. A worker whose commits or expected f
 
 A `NEEDS_INPUT` return is a decision, not a failure: route it rather than start the worker again with a narrower scope, which would only bury the question. Supervised: put the worker's options to the user (§ Question Format). Under ab-ship-pipeline: take the conservative option only within the ab-executing-plans authorization boundary; missing authority stops as `needs-human`. Otherwise lock the decision in `docs/context/DECISIONS.md` (ab-ship-pipeline Stage 1's locked-decision rule). Either way, send the decision back to the worker — message it if your host lets you message a running helper or teammate, or start it again with the decision in its task packet if it has gone. A `BLOCKED` return that describes a sub-task the worker wanted a helper for is yours to decide: start it as its own task or fold it into another.
 
-**Asking the user.** Ask with your question tool if you have one, offering at most three options; otherwise ask in plain text with a numbered list. In a headless or unattended run nobody will answer: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
+**Asking the user.** Use your question tool if you have one, with at most three options; otherwise ask in plain text. In a headless or unattended run nobody answers: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
 
 The options are the worker's own. Default when nobody answers: the most conservative option the worker offered, locked in `docs/context/DECISIONS.md` as under ab-ship-pipeline.
 
@@ -211,7 +209,7 @@ for iteration in 1..3:
     if P1 == 0: break
 ```
 
-Fix workers here are built and started as in Phase 3.
+Fix workers here are built and started as in Phase 3. A fix that loosens a security or safety check needs the user's approval first; when nobody answers, leave it open and report it. Such a finding does not keep the loop going.
 
 ### 4d. Sign-Off Decision
 
@@ -259,7 +257,7 @@ Write this report; the skill that sent you here presents it:
 
 If the report lists blockers, present them and ask the user how to proceed (§ Question Format).
 
-**Asking the user.** Ask with your question tool if you have one, offering at most three options; otherwise ask in plain text with a numbered list. In a headless or unattended run nobody will answer: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
+**Asking the user.** Use your question tool if you have one, with at most three options; otherwise ask in plain text. In a headless or unattended run nobody answers: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
 
 Default when nobody answers: stop with the report as it stands and start no further fixes.
 
@@ -269,7 +267,7 @@ Set the ledger's status to `done`, or to `blocked` with the reason when the repo
 
 ## Helper Return Contract
 
-**Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`, so run state and the ignore file itself stay out of commits while plans and notes stay tracked.
+**Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`.
 
 Every task packet you hand a worker (wave worker, fix worker) ends with this output section, so its final response starts with one of these states, carries a compact summary you can read in one pass, and ends with any notes for later tasks, which you append to the ledger. A helper that runs from a prompt file, such as the integration verifier, returns that file's Output section instead.
 
