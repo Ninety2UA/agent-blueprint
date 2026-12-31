@@ -429,7 +429,7 @@ Helpers run one at a time or in coordinated groups. The same patterns work in ev
 
 ### Team work (`ab-orchestrate`)
 
-`ab-orchestrate` runs a plan as a team, with your session as the lead. The lead keeps a task ledger in `.agent-blueprint/team/<run>/`, groups the tasks into waves by dependency (tasks that share a file never share a wave), and starts one helper per task, each owning its files or working in its own worktree. Only the lead commits: it integrates each finished task, commits it, and runs an integration check between waves. A wave has four tasks by default and never more than the tool's helper limit in `skills/ab-orchestrate/references/host-limits.tsv` (Claude Code 64, Codex 4, Pi 4 with `pi-subagents`, Hermes 3 interactive and 2 one-shot; Antigravity, Grok Build, Cursor CLI and Amp document no limit). A run can resume from the ledger in another session or another tool.
+`ab-orchestrate` runs a plan as a team, with your session as the lead. The lead keeps a task ledger in `.agent-blueprint/team/<run>/`, groups the tasks into waves by dependency (tasks that share a file never share a wave), and starts one helper per task, each owning its files or working in its own worktree. Only the lead commits: it integrates each finished task, commits it, and runs an integration check between waves. It looks at the checkout before and after every wave, so edits you make meanwhile stay out of its commits. A wave has four tasks by default and never more than the tool's helper limit in `skills/ab-orchestrate/references/host-limits.tsv` (Claude Code 64, Codex 4, Pi 4 with `pi-subagents`, Hermes 3 interactive and 2 one-shot; Antigravity, Grok Build, Cursor CLI and Amp document no limit). A run can resume from the ledger in another session or another tool.
 
 <p align="center">
   <img src="docs/images/wave-orchestration.png" alt="Wave orchestration: dependency-ordered waves with an integration check between them" width="90%">
@@ -564,7 +564,7 @@ Each skill is a folder under `skills/` with a `SKILL.md` that stays under 8,000 
 | Skill | What it does | When |
 |-------|-------------|------|
 | [ab-finishing-a-development-branch](skills/ab-finishing-a-development-branch/) | Tests, a plan audit against the diff, then merge locally, push and open a PR, or keep the branch; discards only on request | After all tests pass |
-| [ab-pr-workflow](skills/ab-pr-workflow/) | The pull request lifecycle: checks on the pushed commit, a body that states the motivation and is scanned for secrets, self-review, comment resolution, merge onto a green main | Creating or finishing a PR |
+| [ab-pr-workflow](skills/ab-pr-workflow/) | The pull request lifecycle: checks on the pushed commit, a body that states the motivation, a secret scan of the body and every outgoing commit, self-review, comment resolution, merge onto a green main | Creating or finishing a PR |
 | [ab-session-wrap](skills/ab-session-wrap/) | Ends a session from git history and the file system: rewrites the Session Continuity notes in `docs/context/STATUS.md`, records learnings, updates the docs | End of a session |
 | [ab-knowledge-compounding](skills/ab-knowledge-compounding/) | Records a solved problem in `docs/solutions/` with search terms and cross-links | After a non-trivial problem |
 | [ab-changelog-generation](skills/ab-changelog-generation/) | Release notes from git history in Keep a Changelog format | Preparing a release |
@@ -687,7 +687,7 @@ After installing, ask for the `ab-project-start` skill to fill in:
 
 ### Adding your own skills
 
-The blueprint's skills are installed once. Project-specific skills live in your project's own skills folder (`.agents/skills/` for the tools that read it, or wherever your tool looks). Ask for the `ab-writing-skills` skill to write one; it holds the rules and the test-first method:
+The blueprint's skills are installed once. Project-specific skills live in your project's own skills folder (`.agents/skills/` for the tools that read it, or wherever your tool looks). Ask for the `ab-writing-skills` skill to write one; it holds the rules and a test against a baseline:
 
 - agentskills frontmatter only (`name`, `description`, plus `argument-hint` and `disable-model-invocation`), no `model` or `effort`
 - the whole `SKILL.md` under 8,000 bytes, with detail moved into `references/` at the point of use
@@ -698,9 +698,9 @@ The blueprint's skills are installed once. Project-specific skills live in your 
 ```text
 > Create a skill for database migration workflows
 # The ab-writing-skills skill will:
-# 1. Write a failing test scenario
-# 2. Create the skill
-# 3. Verify it handles the scenario
+# 1. Run a few realistic tasks without the skill
+# 2. Write the smallest text that fixes the failures
+# 3. Run the same tasks with it, then trim what makes no difference
 ```
 
 ### Adding your own helper prompts
@@ -849,7 +849,7 @@ An evaluation then ran the same fixture tasks on v3.8.0 and v4.0.0 in Claude Cod
 
 | Version | Date | What changed |
 |---|---|---|
-| v4.4.0 | 2026-12-31 | Ceremony the current models do not need is cut from the skills, the skills no longer ask for a second test run on unchanged code, and the context monitor hook is removed. Reviews, worktree removal, pushes and the fetch cache lose fewer findings, files and secrets. Model, effort and limit notes for Opus 5.6, Codex 0.180 and the other tools. |
+| v4.4.0 | 2026-12-31 | Shorter skills for the current models, fixes for runs that could lose files or miss findings, and no context monitor hook. Model, effort and limit notes for Opus 5.6, Codex 0.180 and the other tools. |
 | v4.3.3 | 2026-12-05 | The pipelines spend less on helpers, and every review, plan check and reproduction check still runs in a fresh subagent. ab-systematic-debugging reproduces before its first edit, a review re-checks fixes in the session, and the framework docs researcher answers only what its brief names: 21 percent cheaper at `xhigh` on the smoke eval. |
 | v4.3.2 | 2026-11-23 | The build and ship pipelines start research helpers only when a change calls for them, ab-requesting-code-review holds one risk list that sends a change to ab-review-swarm, and a dependency the user named is added unless a maintenance, license or security check flags it. |
 | v4.3.1 | 2026-11-22 | The hosted agent moves to eve 1.3.0: `edit_file` carries the `write_file` guards, Postgres copies run the world's own recovery, and reasoning `none` is refused for Anthropic roster roles. `install.sh` stops a host CLI that never answers, ab-executing-plans' stop list matches its decision boundary, and `tests/smoke/eval.sh --compare` measures one build against another or against no plugin. |
