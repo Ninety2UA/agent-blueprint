@@ -1,6 +1,6 @@
 ---
 name: ab-spike-exploration
-description: "Runs a timeboxed, hands-on spike that answers one technical question with throwaway code: sets the question, timebox and success criteria, explores on a spike branch or scratch folder, gathers evidence, and writes a spike report with a recommendation to docs/research/spikes/. Use when it is unclear whether an approach will work, when choosing between technologies or a costly-to-reverse option, when integrating an unfamiliar API, when a debate has no data or an estimate is guesswork, or when the user asks for a spike or proof of concept; suggest one before the user commits to an approach without evidence. Not for documentation research or context gathering (ab-deep-research), questions the docs answer, or effort estimates for a clear approach."
+description: "Answers one technical question with timeboxed throwaway code and a short report. Use when it is unclear whether an approach works, when choosing between technologies, or when the user asks for a spike or proof of concept. Not for questions the docs answer (ab-deep-research)."
 ---
 
 # Spike / Exploration
@@ -128,7 +128,7 @@ When the timebox expires:
 
 Extend a timebox by at most half its length. If a 2-hour spike isn't answered in 3 hours, the question is probably too broad: split it into smaller spikes.
 
-**Asking the user.** Ask with your question tool if you have one, offering at most three options; otherwise ask in plain text with a numbered list. In a headless or unattended run nobody will answer: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
+**Asking the user.** Use your question tool if you have one, with at most three options; otherwise ask in plain text. In a headless or unattended run nobody answers: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
 
 For a partial answer, options: extend the timebox (by at most half), accept the partial answer, or split the unknowns into a new spike. Default when nobody answers: accept the partial answer and write the report with the remaining unknowns listed, since an extension spends time nobody approved.
 

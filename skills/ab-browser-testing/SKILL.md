@@ -1,6 +1,6 @@
 ---
 name: ab-browser-testing
-description: "Verifies UI changes in a real browser: starts the dev server, opens the affected pages with a browser automation tool (such as a Playwright MCP server), reads accessibility snapshots, runs the interaction flows including error states, checks mobile, tablet and desktop widths, and reports pass or fail per check; without a browser tool it lists the checks to run by hand. Use when a change touches UI components (.tsx, .jsx, .vue, .svelte), CSS, SCSS or HTML templates, CSS-only changes included; when the user asks for a browser, UI, form or layout check; or when unit tests pass but the rendered experience still needs confirming."
+description: "Checks UI changes in a real browser: pages, interactions, error states and mobile to desktop widths. Use when a change touches components, CSS or HTML templates, or the user asks for a browser, layout or form check."
 ---
 
 # Browser Testing
@@ -28,6 +28,7 @@ If the host has none, say so at the start: the checks cannot be run here. Still 
 ```bash
 # Start the development server (check CONVENTIONS.md for the correct command)
 [dev server command] &
+server_pid=$!   # note the number: shell variables may not outlive this call
 
 # Wait for it to be ready
 # The server should output a URL like http://localhost:3000
@@ -92,7 +93,7 @@ If the change involves layout:
 **Screenshots saved:** [paths if applicable]
 ```
 
-Close the browser session when you are done, so it does not hold memory and connections the next run needs.
+When you are done, close the browser session and stop the dev server you started, by the process id from Step 1. Leave a server that was already running alone.
 
 ## Without a Browser Tool
 

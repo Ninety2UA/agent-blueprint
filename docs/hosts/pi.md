@@ -28,7 +28,7 @@ Set up a project: `/skill:ab-project-start` in a session. The README's [Set up y
 
 ## Model and effort
 
-`--model <pattern>[:thinking]`, `--provider` and `--thinking off|minimal|low|medium|high|xhigh|max` on the command line (clamped to what the model supports), or `/model` and `/thinking` in the session. Helpers, with `pi-subagents`: a dispatch may name a `provider/id:thinking` model of its own, and a `:high`-style suffix overrides the thinking level, so a step marked safe at lower effort can run lower here; whether a helper without such a setting inherits the session's model and thinking level is not verified. Docs: <https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/cli.md>.
+`--model <pattern>[:thinking]`, `--provider` and `--thinking off|minimal|low|medium|high|xhigh|max` on the command line (clamped to what the model supports), or `/model` and `/thinking` in the session. Helpers, with `pi-subagents`: a dispatch may name a `provider/id:thinking` model of its own, and a `:high`-style suffix overrides the thinking level; whether a helper without such a setting inherits the session's model and thinking level is not verified. Docs: <https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/cli.md>.
 
 ## What is missing or different
 

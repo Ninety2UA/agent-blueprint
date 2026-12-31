@@ -1,6 +1,6 @@
 ---
 name: ab-writing-skills
-description: "Writes, edits and tests skills that load and run in every tool Agent Blueprint supports: agentskills frontmatter, a SKILL.md under 8,000 bytes with detail in references/, capability snippets for host-dependent steps, prompt files for helpers, and a baseline test before the skill is written. Use when creating or editing a skill, rewriting its description or frontmatter, cutting it to size, or finding out why it does not trigger. Not for a project's own conventions (the project instructions file) or a rule a script can check (write the check)."
+description: "Writes, edits and tests skills that work in every tool Agent Blueprint supports. Use when creating or editing a skill, changing its description, or finding out why it does not trigger."
 ---
 
 # Writing Skills
@@ -22,7 +22,7 @@ For each host-dependent step, name the capability, then what a finished step ret
 - `description`, at most 1,024 characters: lead with what the skill does and how, then "Use when ..." with the situations that call for it, then "Not for ..." naming the sibling skill for each excluded case. Keep it distinct from sibling skills; the repository's `scripts/check-skill-collisions.py` fails near-duplicates.
 - A skill only the user should start is manual-only: `disable-model-invocation: true` plus `agents/openai.yaml` turning implicit invocation off, a narrow description, and no other skill naming it.
 
-Examples of good and weak descriptions: `references/cso-examples.md`. Anthropic's full authoring guide, for the reasoning behind a rule here or a worked example of it: `references/anthropic-best-practices.md`.
+Examples of good and weak descriptions: `references/cso-examples.md`. Anthropic's authoring guide, for the reasoning behind a rule here: <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices>.
 
 ## Write the body portably
 
@@ -35,7 +35,7 @@ Every rule, with its reason and gate id: `references/portable-authoring.md`.
 
 ## Capability snippets
 
-Eight steps depend on what the host can do, or must run the same way in every tool: **Helper step.**, **Asking the user.**, **Tracking tasks.**, **Lower effort.**, **Working folder.**, **Provenance record.**, **No-commit mode.** and **Bundled scripts.** Each has one fixed wording in `references/capability-snippets.md`. Paste the snippet as a paragraph of its own, byte for byte, and put the site's details (prompt file, inputs, default) in the next paragraph. Edit only the owner, then run the repository's `python3 scripts/sync-shared.py` to rewrite the copies.
+Seven steps depend on what the host can do, or must run the same way in every tool: **Helper step.**, **Asking the user.**, **Tracking tasks.**, **Working folder.**, **Provenance record.**, **No-commit mode.** and **Bundled scripts.** Each has one fixed wording in `references/capability-snippets.md`. Paste the snippet as a paragraph of its own, byte for byte, and put the site's details (prompt file, inputs, default) in the next paragraph. Edit only the owner, then run the repository's `python3 scripts/sync-shared.py` to rewrite the copies.
 
 ## Helpers and prompt files
 
@@ -47,23 +47,23 @@ The whole file, frontmatter included, loads each time the skill runs, and Codex 
 
 ## Test before you write
 
-Watch a baseline fail first. Without seeing what an agent does with no skill, you cannot tell whether the skill teaches anything, so this holds for edits as well as new skills.
+Watch a baseline first, for edits as well as new skills. If an agent already does the right thing without the text, leave the text out.
 
 **Helper step.** Never skip a review, plan or repro check: each one a skill or loop starts gets a fresh subagent (not a fork). Other steps use one if you can when required, in parallel or to spare long reads. Give it the prompt file below (absolute path or text) and inputs; keep the session's model and effort; wait. Else follow the file yourself. Return its Output; log which path ran in any provenance record.
 
-No fixed prompt file here: the prompt is the pressure scenario you write following `references/testing-skills-with-subagents.md` (worked campaigns and scenario prompts in `references/examples/`), its input is whether the skill under test is loaded, and it returns every choice and rationalization word for word. Without a helper the Red run proves nothing (you would test yourself): say so and leave the box unticked.
+No fixed prompt file here: the prompt is a realistic task written per `references/testing-skills-with-subagents.md`, and its input is whether the skill under test is loaded. Without a helper you would be testing yourself: say so and leave the box unticked.
 
-1. **Red.** Run the pressure scenarios without the skill. Record the choices and the rationalizations, word for word.
-2. **Green.** Write the smallest skill that answers those failures. Run the same scenarios with it; the agent now complies.
-3. **Refactor.** Each new rationalization gets a counter and a rerun, until the scenarios pass. Stop after three rounds and report what survives.
+1. **Baseline.** Write down what result would adopt or reject the change, then run the tasks without the skill.
+2. **Write** the smallest text that fixes the failures you saw, and run the same tasks with it.
+3. **Trim.** Take out what makes no difference. When a run still fails, make the rule clearer before adding another. Stop after three rounds and report what is left.
 
-Test shapes by skill type, bulletproofing a discipline skill, and the rationalizations people use to skip testing: `references/testing-and-bulletproofing.md`; why a counter lands (authority, commitment, scarcity): `references/persuasion-principles.md`. To measure trigger reliability, a host's own evaluation runner helps where one exists (Claude Code: `claude plugin eval`; same reference, § Native runner).
+The full method, trigger tests and Claude Code's `claude plugin eval`: `references/testing-skills-with-subagents.md`.
 
 ## Finish one skill before the next
 
-**Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`, so run state and the ignore file itself stay out of commits while plans and notes stay tracked.
+**Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`.
 
-**Tracking tasks.** The plan file's checkboxes are the record of progress: tick each one when its task is done and verified, so another session or another tool can continue from there. A host task list, if you have one, may mirror them, but it never replaces them.
+**Tracking tasks.** The plan file's checkboxes are the record of progress: tick each one when its task is done and verified, so another session or tool can continue from there. A host task list never replaces them.
 
 Copy the checklist in `references/skill-template.md` § Skill Creation Checklist into `.agent-blueprint/plans/<skill-name>-skill.md` as that file's checkboxes, and delete the file once every box is ticked and the final run is clean. Testing each skill before starting the next keeps one skill's gaps from spreading into the rest.
 

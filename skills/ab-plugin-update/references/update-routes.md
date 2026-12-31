@@ -95,7 +95,7 @@ bash "$CHECKOUT/agent-blueprint/install.sh" --dry-run
 
 For the Hermes copy or the Amp-only copy, add `--only hermes` or `--only amp` to both installer runs, so every other tool's install stays as it is. For a recorded explicit custom copy, add `--copy-dir "<destination>"` to both installer runs, preserving that destination. Legacy shared locations above migrate through the default installer; do not pass them as `--copy-dir` destinations. If unrecorded legacy skills remain, report them and stop rather than deleting user-owned folders or claiming migration succeeded.
 
-**Asking the user.** Ask with your question tool if you have one, offering at most three options; otherwise ask in plain text with a numbered list. In a headless or unattended run nobody will answer: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
+**Asking the user.** Use your question tool if you have one, with at most three options; otherwise ask in plain text. In a headless or unattended run nobody answers: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
 
 Ask whether to run it for real (`bash "$CHECKOUT/agent-blueprint/install.sh"`). Default when nobody answers: proceed, since the user started this skill to get the upgrade done.
 

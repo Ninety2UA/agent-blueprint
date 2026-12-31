@@ -1,6 +1,6 @@
 ---
 name: ab-ideation
-description: "Generates grounded improvement ideas for a project: scans its learnings, structure and git history with three helpers, generates candidates from three frames (friction, inversion, leverage), rejects the weak ones with a reason each, and saves 5-7 ranked survivors to docs/research/. Use when the user asks what to build, change or improve next, wants ideas, feels stuck or unsure where to focus, or starts a session with no clear goal. Not for designing something the user already chose (ab-brainstorming) or researching a named topic (ab-deep-research)."
+description: "Generates and ranks improvement ideas from the project's code, learnings and history. Use when the user asks what to build or improve next, wants ideas, or is unsure where to focus. Not for designing something already chosen (ab-brainstorming)."
 argument-hint: "[optional: focus area, constraint, or volume hint]"
 ---
 
@@ -20,7 +20,7 @@ Default volume: about 8-10 ideas per helper (about 25 raw, 15-20 after dedupe), 
 
 Parse the focus hint into focus context and a volume override. Look in `docs/research/` for ideation docs (`*-ideation.md`) from the last 30 days; if one matches this topic or focus, ask how to proceed.
 
-**Asking the user.** Ask with your question tool if you have one, offering at most three options; otherwise ask in plain text with a numbered list. In a headless or unattended run nobody will answer: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
+**Asking the user.** Use your question tool if you have one, with at most three options; otherwise ask in plain text. In a headless or unattended run nobody answers: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
 
 Options: continue from it (read, summarize, update it in place), or start fresh. Default when nobody answers: continue from it, so its survivors and rejections are not lost.
 
@@ -34,8 +34,6 @@ Prompt files and inputs (each also gets the focus hint):
 - `references/agents/learnings-researcher.md`: known pain points, recurring issues and areas flagged for improvement in docs/solutions/, docs/learnings/ and docs/context/DECISIONS.md.
 - `references/agents/codebase-context-mapper.md`: project structure, patterns, conventions and gaps, such as high complexity, missing tests or unclear architecture.
 - `references/agents/git-history-analyzer.md`: the last 30 days of history: hot files, recurring fix patterns, frequent churn, and recent refactors that may need follow-up.
-
-**Lower effort.** This step is safe at lower effort. If your host lets you set effort for a single helper, you may start this one lower, unless the user asked for their level everywhere; otherwise it runs at the session's level. Never switch models to save effort.
 
 Consolidate the results into a grounding summary: **project shape** (language, framework, structure, key patterns), **known pain points** (learnings, past solutions), **hot spots** (git churn) and **gaps** (missing tests, unclear docs, incomplete features).
 
@@ -68,12 +66,10 @@ Present the survivors, then the rejection summary table, in the format in `refer
 
 Write or update the ideation doc (`references/ideation-formats.md` § Ideation doc) before any hand-off, before ending the session and after each refinement round, so no round's work lives only in the conversation. Then ask what happens next.
 
-**Asking the user.** Ask with your question tool if you have one, offering at most three options; otherwise ask in plain text with a numbered list. In a headless or unattended run nobody will answer: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
+**Asking the user.** Use your question tool if you have one, with at most three options; otherwise ask in plain text. In a headless or unattended run nobody answers: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
 
 Options: (1) take a chosen idea forward: mark it `Explored` in the doc, then invoke the ab-brainstorming skill with the idea as its seed, since a chosen idea still needs a design before a plan; (2) refine: add angles (back to Phase 2), raise the bar (back to Phase 3) or dig into one idea; (3) end the session and commit the doc, unless the user would rather leave it uncommitted. Default when nobody answers: (3), because choosing which idea to pursue is the user's call.
 
 **No-commit mode.** If the user says not to commit, `AGENT_BLUEPRINT_GIT_WRITABLE` is `0`, or `.git` is read-only, make no commits: leave changes in the working tree and add the intended message to `.agent-blueprint/run/commit-msg.md`. With `AGENT_BLUEPRINT_GIT_WRITABLE=0`, the ship runner commits after the session, so it is not for work the user wants uncommitted. Reviews use the working tree and untracked files against the merge base instead of a commit range.
 
 Commit message: `docs: ideation — <topic>`.
-
-When tempted to skip a phase, drop the rejection summary or choose for the user, read `references/rationalizations.md`.

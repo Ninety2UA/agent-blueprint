@@ -9,7 +9,7 @@ Every plan starts with this header, so the executor and the reviewer find the ob
 ```markdown
 # [Feature Name] Implementation Plan
 
-> **For the executing agent:** use the ab-executing-plans skill to implement this plan task by task.
+> **For the executing agent:** implement this plan task by task with the ab-executing-plans skill, or the ab-subagent-driven-development or ab-orchestrate skill when the user picks one.
 
 **Objective:** [One sentence describing the outcome — a holdable statement of what's true for users after this ships, not the mechanism]
 
@@ -33,24 +33,24 @@ The plan-completion audit (`ab-finishing-a-development-branch` Step 3) reads `##
 
 **Files:**
 - Create: `exact/path/to/file.py`
-- Modify: `exact/path/to/existing.py:123-145`
+- Modify: `exact/path/to/existing.py` (`validate_token`)
 - Test: `tests/exact/path/to/test.py`
 
 **Step 1: Write the failing test** `test_rejects_expired_token` — an expired token returns `None` and logs `token.expired`.
 
 **Step 2: Run it to verify it fails**
-Run: `pytest tests/path/test.py::test_rejects_expired_token -v` → Expected: FAIL (`validate_token` not defined)
+Run: `pytest tests/path/test.py::test_rejects_expired_token -v` → Expected: FAIL on the assertion (a `User` came back, `None` expected), not on an import or setup error
 
 **Step 3: Implement** `validate_token(token: str) -> User | None` in `src/path/file.py`; expiry uses the `exp` claim with the 30 s clock skew from the spec.
 
-**Step 4: Run the project suite** → Expected: PASS, with any failure named, including ones this task didn't cause
+**Step 4: Run this task's tests** `pytest tests/path/test.py -v` → Expected: PASS. The full suite runs once, after the last task.
 
-**Step 5: Commit** `feat(auth): reject expired tokens`
+**Step 5: Commit** `feat(auth): reject expired tokens` (in the style of the project's own history)
 ````
 
 ## Verification Commands
 
-Every task step that produces a testable result includes a **runnable verification command**, not just "verify it works", because an executor given no command skips the check.
+Every task step that produces a testable result includes a **runnable verification command**, not just "verify it works", because an executor given no command skips the check. A command judged by its exit status runs unpiped: `npm test | tail` reports `tail`'s status.
 
 | Bad | Good |
 |-----|------|

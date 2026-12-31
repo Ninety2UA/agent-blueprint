@@ -1,6 +1,6 @@
 ---
 name: ab-performance-profiling
-description: "Makes slow code faster by measurement: a baseline with its run-to-run variance, a profile of the critical path, a hypothesis the data supports, one optimization at a time re-measured against that noise floor, and a record of reverted attempts so none is retried. Use when something is slow, laggy or timing out, latency, CPU or memory has regressed, N+1 queries or a bottleneck is suspected, or the user wants code sped up, including when they want to jump straight to a fix such as adding an index or a cache. Not for code quality changes unrelated to performance (ab-iterative-refinement, or a code simplification skill)."
+description: "Makes slow code faster by measuring first: baseline, profile, one change at a time. Use when something is slow, times out or uses too much CPU or memory, including when the user wants to jump straight to an index or a cache."
 ---
 
 # Performance Profiling
@@ -123,7 +123,7 @@ Every reverted optimization is recorded so it is not retried. When a plan is exe
 
 Before trying an optimization, read the ledger: an entry for the same change ends the attempt.
 
-**Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`, so run state and the ignore file itself stay out of commits while plans and notes stay tracked.
+**Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`.
 
 ## Quick Reference
 

@@ -1,5 +1,5 @@
 {
-  "description": "Blueprint lifecycle hooks — context monitoring, prompt injection guard, ship loop, and Agent Teams quality gates",
+  "description": "Blueprint lifecycle hooks — prompt injection guard, ship loop, and Agent Teams quality gates",
   "hooks": {
     "SessionStart": [
       {
@@ -49,16 +49,6 @@
       }
     ],
     "PostToolUse": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/handlers/context-monitor.js"],
-            "timeout": 3
-          }
-        ]
-      },
       {
         "matcher": "Read",
         "hooks": [

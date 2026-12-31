@@ -81,7 +81,7 @@ The agent's recommendation — the post-tie-break value — is what the menu mar
 
 After the terminal block renders, ask the question.
 
-**Asking the user.** Ask with your question tool if you have one, offering at most three options; otherwise ask in plain text with a numbered list. In a headless or unattended run nobody will answer: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
+**Asking the user.** Use your question tool if you have one, with at most three options; otherwise ask in plain text. In a headless or unattended run nobody answers: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
 
 Default when nobody answers: Skip this finding and every one still undecided, with the reason "no answer", so nothing is changed or filed without a decision.
 

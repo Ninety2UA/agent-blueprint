@@ -2,6 +2,8 @@
 
 Binary `cursor-agent`, never `agent` (see below); facts checked against Cursor CLI 2026.09.10 on 2026-09-30; on 2026-10-12, 2026.10.01 listed each skill once through Claude Code's plugin and through `--plugin-dir`.
 
+Cursor announced on 2026-11-30 that its CLI continues as Grok Build ([Grok Build notes](grok-build.md)), and cursor.com's CLI docs now redirect there. An installed `cursor-agent` keeps working; Grok Build's installer may add a `cursor-agent` command of its own where that name is free, so check `cursor-agent --version` before you trust the notes below. Not checked on a build here.
+
 ## Install
 
 Cursor reads Claude Code's plugin, so once Claude Code has Agent Blueprint there is nothing to do here. To add it in Claude Code:

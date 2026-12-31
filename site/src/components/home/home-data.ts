@@ -114,7 +114,7 @@ export const STATIONS: Station[] = [
   },
   {
     name: 'Ship',
-    desc: 'Tests and a plan audit against the diff, then merge, push and open the pull request, with a body that is scanned for secrets.',
+    desc: 'Tests and a plan audit against the diff, then merge, or push and open the pull request after a secret scan of its commits and body.',
     lead: 'ab-pr-workflow',
     helpers: ['deployment-verifier', 'pr-comment-resolver'],
     skills: ['ab-finishing-a-development-branch', 'ab-pr-workflow', 'ab-deployment-verification', 'ab-changelog-generation'],

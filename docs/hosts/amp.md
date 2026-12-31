@@ -35,12 +35,12 @@ Set up a project: ask in plain words, "use the ab-project-start skill". The READ
 
 ## Model and effort
 
-The model selector (since 2026-11-12, replacing the Dial and its `low` to `ultra` modes): pick a model and its effort per thread below the prompt box, and change either mid-thread; the next message uses the new model, and its first turn reads the thread uncached. New threads start on the Staff Pick (Opus 5.5 at the time of writing) unless Settings name another default. From the CLI, `--model <provider/name>` and `--effort <level>` set them, in execute mode (`-x`) too, where `--effort` needs `--model`; Amp rejects a level the model does not support. Helpers: the Task subagent runs the thread's model, per the docs; no per-dispatch effort from a prompt, so a step marked safe at lower effort runs at the thread's level. Facts from the docs (model selector page, 2026-11-17), not checked on a build here. Docs: <https://ampcode.com/docs/markdown/model-selector>.
+The model selector (since 2026-11-12, replacing the Dial and its `low` to `ultra` modes): pick a model and its effort per thread below the prompt box, and change either mid-thread; the next message uses the new model, and its first turn reads the thread uncached. New threads start on the Staff Pick (see the selector for the current one) unless Settings name another default. From the CLI, `--model <provider/name>` and `--effort <level>` set them, in execute mode (`-x`) too, where `--effort` needs `--model`; Amp rejects a level the model does not support. Helpers: the Task subagent runs the thread's model, per the docs; a prompt may ask for another effort per dispatch, which no skill does. Facts from the docs (model selector page, 2026-11-17), not checked on a build here. Docs: <https://ampcode.com/docs/markdown/model-selector>.
 
 ## What is missing or different
 
 - Hooks: none. Amp has plugin events only (`session.start`, `tool.call` and others), and the blueprint ships no Amp plugin. The five hook effects are absent: the session-start pointer to `docs/context/STATUS.md`, the injection scanner on writes, the commit-message check, the ship-pipeline Stop guard and the Agent Teams gates. Nothing else depends on them.
-- Helpers: the Task tool, plus `oracle` and `librarian`. Helpers run isolated, cannot talk to each other and cannot be steered mid-task.
+- Helpers: the Task tool (`oracle` and `librarian` are plugins now). Helpers run isolated and cannot talk to each other; a running Task helper can be steered.
 - Team work: no cap in `host-limits.tsv`; isolation by file ownership, since a skill cannot ask Amp for a worktree per helper. Helpers report only to the parent.
 - Questions: `ask_user_choice`, built in since September 2026; a headless run takes the documented default.
 - Task tracking: the plan file's checkboxes; `todo_read` and `todo_write` may mirror them.

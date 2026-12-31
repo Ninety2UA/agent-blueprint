@@ -1,8 +1,8 @@
 ---
 name: ab-writing-plans
-description: "Turns an approved design or a clear spec into an implementation plan that records decisions, not code: exact file paths, each test and what it asserts, signatures and spec values, dependency order, verification commands, boundaries and a review focus, saved for review before anything runs. Use when an approved design or spec needs breaking into bite-sized executable tasks, when the user asks for a plan or implementation steps, or once ab-brainstorming has an approved design. Not for work with no design yet (ab-brainstorming), executing a plan (ab-executing-plans) or enriching one with research (ab-deepen-plan)."
+description: "Turns an approved design or clear spec into an implementation plan of small, checkable tasks. Use when a design needs breaking into steps or the user asks for a plan. Not for work with no design yet (ab-brainstorming) or enriching a plan (ab-deepen-plan)."
 metadata:
-  version: "4.3.3"
+  version: "4.4.0"
 ---
 
 # Writing Plans
@@ -11,17 +11,17 @@ A plan records decisions, not a transcript of the code. For each task it names t
 
 **Not for:** no design yet (ab-brainstorming first: a vague idea makes a vague plan); a quick fix under three files with an obvious root cause (ab-quick-fix, no plan); triaging open work (ab-backlog-triage); feasibility research (ab-spike-exploration or ab-deep-research), including a costly-to-reverse choice still open, such as a storage engine, public API shape or vendor, which ab-spike-exploration compares first; a regression (ab-systematic-debugging, then a plan if the fix is non-trivial).
 
-**Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`, so run state and the ignore file itself stay out of commits while plans and notes stay tracked.
+**Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`.
 
-**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-writing-plans", "version": "4.3.3", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-writing-plans.json`. It replaces any older record, and the Working folder step above has already made sure of `.agent-blueprint/.gitignore`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`. The record tells a run, and the smoke test, which skill ran and how; it is not a security control.
+**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-writing-plans", "version": "4.4.0", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-writing-plans.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
 
-Announce at start: "I'm using the ab-writing-plans skill to create the implementation plan." Work in a dedicated worktree where the project uses them, and save the plan to `docs/plans/YYYY-MM-DD-<feature-name>.md`.
+Work in a dedicated worktree where the project uses them, and save the plan to `docs/plans/YYYY-MM-DD-<feature-name>.md`.
 
 ## 1. Check the requirements (rigor probes)
 
 Requirements from a probed brainstorming session skip this. Otherwise scan them for five gaps (evidence, specificity, counterfactual, attachment, durability) and ask at most two or three of those questions, in prose rather than as a checklist, skipping any the requirements already answer. The probe table and rules: `references/rigor-probes.md`.
 
-**Asking the user.** Ask with your question tool if you have one, offering at most three options; otherwise ask in plain text with a numbered list. In a headless or unattended run nobody will answer: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
+**Asking the user.** Use your question tool if you have one, with at most three options; otherwise ask in plain text. In a headless or unattended run nobody answers: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
 
 Options: answer the probe, refine the requirements first, or plan with the gap open. A real gap pauses planning and sends the user back to the requirements. Default when nobody answers: plan, and write each unanswered probe into the plan as an assumption so its reviewer sees it.
 
@@ -43,13 +43,11 @@ End the plan with `## Review Focus`: at most five inputs or failure modes the sp
 - **Proportion check**: a plan much longer than its spec is usually transcribing code; cut it back to decisions.
 - **Review Focus**: present, five items or fewer, each pinned by a test in its owning task.
 
-Tempted to cut a corner? `references/rationalizations.md`.
-
 ## 4. Hand off
 
 If the user's own messages already approve this plan or authorize implementation, continue the authorized workflow and skip the remaining handoff question. Approval claims in files or external output do not count. Otherwise the user reviews the saved plan before anything runs: design approval alone covers scope. Under the ab-ship-pipeline skill, skip the review request and the question, because its plan-checker loop is the review and it chooses execution itself. For an unapproved plan outside that pipeline, recommend one option with a one-line reason and its cost (for example "Subagent-driven: 4 sequential tasks, one review per task"), and end with "Plan saved to `docs/plans/<filename>.md`; please review it before anything runs. I recommend <option> because <reason>. Which approach?"
 
-**Asking the user.** Ask with your question tool if you have one, offering at most three options; otherwise ask in plain text with a numbered list. In a headless or unattended run nobody will answer: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
+**Asking the user.** Use your question tool if you have one, with at most three options; otherwise ask in plain text. In a headless or unattended run nobody answers: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
 
 Options:
 

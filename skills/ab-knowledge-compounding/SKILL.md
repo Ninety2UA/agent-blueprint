@@ -1,6 +1,6 @@
 ---
 name: ab-knowledge-compounding
-description: "Records a solved problem as a searchable solution document in docs/solutions/ (problem, root cause, solution, failed approaches, key insight, search terms), cross-links it to related solutions and decisions, and adds a one-line learning to the project instructions file when the lesson applies broadly. Also runs a gardening pass that prunes stale, orphaned or contradictory entries. Use after a non-trivial bug fix, a framework gotcha or version-specific behavior, a reusable pattern, or an architectural decision with real trade-offs, when the lesson is one the code, tests and commit message do not already carry; when the user asks to document, save or remember a solution so it is not hit again; or to tidy the knowledge base. Not for typos, import fixes, one-off config changes, or anything framework docs, a regression test or a code comment already covers."
+description: "Records a solved problem and its root cause in docs/solutions/ so it is not solved twice. Use after a hard bug, a framework gotcha or a trade-off the code and tests do not show, when the user asks to write a lesson down, or to tidy those notes."
 argument-hint: "<brief description of what was solved>"
 ---
 

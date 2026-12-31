@@ -1,6 +1,6 @@
 ---
 name: ab-source-driven-development
-description: "Writes framework- and library-specific code from the official docs for the installed version: reads exact versions from the dependency file, fetches the relevant docs page, follows its documented pattern, and cites the URL or marks the code UNVERIFIED. Use when writing or reviewing code against a framework or library API (forms, routing, data fetching, state, auth, hooks, components, ORM queries, config), when generating boilerplate that will be copied, or when the user asks for documented or verified code. Not for logic that works the same in every version, renames or typo fixes, or when the user wants speed over verification. Companion to ab-deep-research, which gathers docs before planning; this skill governs their use at write time."
+description: "Writes framework and library code from the official docs for the installed version and cites them. Use when code calls a framework or library API, or the user asks for documented code. Not for research before planning (ab-deep-research)."
 ---
 
 # Source-Driven Development
@@ -19,7 +19,7 @@ Read the dependency file for exact versions: `package.json` and its lockfile (No
 
 The version decides which patterns are correct, so do not guess it. When the manifest gives only a range, check the lockfile, the installed package's own manifest or the tool's version command. If a major upgrade is in flight (v3 packages mixed with v4), say so and target the version the file you are editing uses. Ask only if the version is still unknown.
 
-**Asking the user.** Ask with your question tool if you have one, offering at most three options; otherwise ask in plain text with a numbered list. In a headless or unattended run nobody will answer: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
+**Asking the user.** Use your question tool if you have one, with at most three options; otherwise ask in plain text. In a headless or unattended run nobody answers: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
 
 Options: the version the user names, or the newest release the declared range allows. Default when nobody answers: the newest release the range allows, named next to each citation so a reviewer sees the assumption.
 
@@ -44,7 +44,7 @@ After fetching, note the key patterns, deprecation warnings and migration guidan
 
 When the docs conflict with existing project code, surface the conflict rather than silently picking one: codebase consistency may still win, and that is the user's call. Example: `references/worked-examples.md` § Conflict with existing code.
 
-**Asking the user.** Ask with your question tool if you have one, offering at most three options; otherwise ask in plain text with a numbered list. In a headless or unattended run nobody will answer: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
+**Asking the user.** Use your question tool if you have one, with at most three options; otherwise ask in plain text. In a headless or unattended run nobody answers: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
 
 Options: A) the documented pattern; B) the existing code's pattern. Default when nobody answers: match the existing code, unless the docs mark its pattern deprecated or removed in the detected version; report the conflict and the choice either way.
 
@@ -69,8 +69,6 @@ Verify before using in production.
 ## Composition
 
 The ab-deep-research skill's framework-docs-researcher helper gathers docs at planning time; this skill governs their use at write time, within ab-executing-plans and ab-iterative-refinement. The ab-review-swarm skill's code-reviewer and findings-synthesizer helpers flag uncited patterns and `UNVERIFIED:` blocks left in shipped code.
-
-When you catch yourself about to skip a fetch or a citation, read `references/rationalizations.md`.
 
 ## Verification
 

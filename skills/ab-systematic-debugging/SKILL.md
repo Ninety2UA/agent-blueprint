@@ -1,22 +1,22 @@
 ---
 name: ab-systematic-debugging
-description: "Finds a bug's root cause before any fix: classifies the error, reproduces it, traces the bad value to its source, tests one hypothesis at a time against evidence tiers, fixes test-first, and questions the design after three failed fixes. Use when there is a bug, error, test failure, crash, regression, flaky test or unexpected behavior, even when the user wants to jump straight to a fix without knowing why it broke. Not for new features (use ab-brainstorming) or tests for working code (use ab-add-tests)."
+description: "Finds a bug's root cause before any fix. Use when there is a bug, error, crash, failing or flaky test, regression or unexpected behavior, even when the user wants to jump straight to a fix. Not for new features (ab-brainstorming)."
 argument-hint: "[describe the issue]"
 metadata:
-  version: "4.3.3"
+  version: "4.4.0"
 ---
 
 # Systematic Debugging
 
 A finished run names the root cause with evidence, fixes it at the source, and adds a regression test that failed before the fix and passes after, with the suite green. A patched symptom hides the fault and adds another.
 
-**Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`, so run state and the ignore file itself stay out of commits while plans and notes stay tracked.
+**Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`.
 
-**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-systematic-debugging", "version": "4.3.3", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-systematic-debugging.json`. It replaces any older record, and the Working folder step above has already made sure of `.agent-blueprint/.gitignore`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`. The record tells a run, and the smoke test, which skill ran and how; it is not a security control.
+**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-systematic-debugging", "version": "4.4.0", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-systematic-debugging.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
 
 ## The Iron Law
 
-**No fixes without root cause investigation first.** Propose no fix before Phase 1 is done, unless Step 0 gives a fast path. A fix proposed before tracing the data flow, "one more fix" after two failures, or a user saying "stop guessing" means: back to Phase 1. More red flags: `references/discipline.md`.
+**No fixes without root cause investigation first.** Propose no fix before Phase 1 is done, unless Step 0 gives a fast path. A fix proposed before tracing the data flow, "one more fix" after two failures, or a user saying "stop guessing" means: back to Phase 1.
 
 ## Step 0: Classify the Error
 
@@ -40,8 +40,6 @@ Signs per class: `references/classification.md` § Classification table.
 **Helper step.** Never skip a review, plan or repro check: each one a skill or loop starts gets a fresh subagent (not a fork). Other steps use one if you can when required, in parallel or to spare long reads. Give it the prompt file below (absolute path or text) and inputs; keep the session's model and effort; wait. Else follow the file yourself. Return its Output; log which path ran in any provenance record.
 
 Prompt: `references/agents/bug-reproduction-validator.md`, for step 2. Inputs: the bug report, the repro steps, and in Phase 4 the fix.
-
-**Lower effort.** This step is safe at lower effort. If your host lets you set effort for a single helper, you may start this one lower, unless the user asked for their level everywhere; otherwise it runs at the session's level. Never switch models to save effort.
 
 ### Phase 2: Pattern Analysis
 
@@ -67,7 +65,7 @@ Find similar working code, read any reference implementation completely, and lis
 
 It applies to the commit in step 3.
 
-**Asking the user.** Ask with your question tool if you have one, offering at most three options; otherwise ask in plain text with a numbered list. In a headless or unattended run nobody will answer: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
+**Asking the user.** Use your question tool if you have one, with at most three options; otherwise ask in plain text. In a headless or unattended run nobody answers: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
 
 Options: refactor the design (plan it with the ab-brainstorming skill), try one more hypothesis the evidence supports, or stop. Default when nobody answers: no further fix; record the cause, the failed fixes and the design question in the debug notes and report that a design decision is needed.
 

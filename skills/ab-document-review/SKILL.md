@@ -1,6 +1,6 @@
 ---
 name: ab-document-review
-description: "Reviews a written document in three separate passes (accuracy, with a helper that checks every file, command and endpoint it names against the repository; then clarity; then completeness) and ends with the must-fix issues in priority order and a verdict: approved, revisions needed or rework needed. Use when the user wants feedback on, a critique of or a proofread of a spec, plan, ADR, README, design doc, RFC or other write-up, including a casual 'does this look good' about a document. Not for code review (ab-requesting-code-review or ab-review-swarm) or changelogs and release notes (ab-changelog-generation)."
+description: "Reviews a written document for accuracy against the repository, clarity and completeness, and gives a verdict. Use when the user wants feedback on a spec, plan, ADR, README, RFC or other write-up, including a casual 'does this look good'. Not for code (ab-requesting-code-review)."
 ---
 
 # Document Review
@@ -35,8 +35,6 @@ Focus exclusively on whether the content is correct.
 **Helper step.** Never skip a review, plan or repro check: each one a skill or loop starts gets a fresh subagent (not a fork). Other steps use one if you can when required, in parallel or to spare long reads. Give it the prompt file below (absolute path or text) and inputs; keep the session's model and effort; wait. Else follow the file yourself. Return its Output; log which path ran in any provenance record.
 
 Prompt: `references/agents/doc-claim-verifier.md`. Inputs: the path of the document under review.
-
-**Lower effort.** This step is safe at lower effort. If your host lets you set effort for a single helper, you may start this one lower, unless the user asked for their level everywhere; otherwise it runs at the session's level. Never switch models to save effort.
 
 **Leave for later:** grammar, formatting, tone and completeness. The later passes cover them, and mixing them in here lets surface issues crowd out substance.
 

@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://agent-blueprint.dbenger.com/">Website</a> ·
-  <a href="#whats-new-in-v433">What's new</a> ·
+  <a href="#whats-new-in-v440">What's new</a> ·
   <a href="#install">Install</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#unattended-runs">Unattended runs</a> ·
@@ -29,6 +29,10 @@
 A coding agent starts every session from nothing. It doesn't know how your project works, what was decided last week, or which problems were already solved, and when you switch to another tool, whatever the last one learned stays behind.
 
 Agent Blueprint gives the agent one way of working that is the same in every tool. Skills take a feature from design through review to a pull request. Helper prompts handle the analysis that needs a fresh context, such as a security review or a plan check. Project documents under `docs/` carry conventions, decisions and solved problems from one session to the next, so they are there whichever of the eight tools opens the repository next.
+
+## What's new in v4.4.0
+
+Leaner text for the current models, and fewer ways to lose work. The skills no longer repeat their own rules as rationalization tables, red-flag lists and start announcements, and they no longer ask for a second test run on unchanged code. The context monitor hook is gone. A reviewer whose report file could not be written returns its findings whole, a worktree with an `.env` or run records in it is not removed without asking, ab-pr-workflow scans every outgoing commit for secrets, and the fetch cache asks only public https addresses. Release notes: [`docs/releases/v4.4.0-release-notes.md`](docs/releases/v4.4.0-release-notes.md).
 
 ## What's new in v4.3.3
 
@@ -83,7 +87,7 @@ This is a clean break. Skill names, the instructions file and the working folder
 5. Working files live in `.agent-blueprint/`. Plans in progress, review runs, debug notes, the team ledger and run state moved out of `.claude/`, which the other tools treat as foreign. Session notes are in `docs/context/STATUS.md`.
 6. Team work runs in every tool. `ab-orchestrate` runs a plan through a task ledger in dependency-ordered waves. It uses helpers where the tool has them and runs the tasks one after another where it does not. Claude Code Agent Teams and Codex `multi_agent_v2` are optional extras on top of the ledger.
 7. One ship runner for any tool. `skills/ab-ship-pipeline/scripts/run.sh --host <tool> "<feature>"` runs a feature end to end without you, starting a fresh session for every iteration. It pushes and opens the pull request only after its own secret scan. See [Unattended runs](#unattended-runs).
-8. Hooks are optional. Claude Code gets 10 hook handlers and Codex 5. The other six tools run every pipeline without them.
+8. Hooks are optional. Claude Code gets 9 hook handlers and Codex 4. The other six tools run every pipeline without them.
 9. New checks keep every skill portable. CI checks the rules all eight tools need (frontmatter, the `ab-` prefix, an 8,000-byte cap on every `SKILL.md`, no tool-specific variables), that every manifest and skill carries the same version, and that shared text matches its source. The full list is under [Consistency gates](#consistency-gates-ci).
 10. `ab-migrate` cleans a v3 project. It finds what v3 left in a project, asks once, removes only the blueprint's own files behind a backup branch, and turns `CLAUDE.md` into `AGENTS.md`.
 11. Each tool was tested before the release. A local smoke test ran a sample project through the main pipelines in every installed tool, and an evaluation compared v3.8.0 with v4.0.0 on the same tasks. The results are under [Tested in each tool](#tested-in-each-tool).
@@ -143,7 +147,7 @@ In the Codex CLI:
 
 In the Codex app, add the same marketplace and plugin from the app's plugin directory, then trust the hooks in `/hooks`.
 
-The hooks add five checks: a pointer to `docs/context/STATUS.md` when a session starts, the prompt-injection guard on file writes (it reads Codex's `apply_patch` edits too), the commit-message check (on when `.agent-blueprint/config.json` sets `hooks.validateCommit`), a context monitor that warns at 150 tool calls, and the Stop guard that keeps an interactive `ab-ship-pipeline` run going while its state file says `running`.
+The hooks add four checks: a pointer to `docs/context/STATUS.md` when a session starts, the prompt-injection guard on file writes (it reads Codex's `apply_patch` edits too), the commit-message check (on when `.agent-blueprint/config.json` sets `hooks.validateCommit`), and the Stop guard that keeps an interactive `ab-ship-pipeline` run going while its state file says `running`.
 
 Right after the install, Codex offers `$ab-project-start`, the setup skill described under [Set up your project](#set-up-your-project). Codex's `$` picker shows a display name and a one-line description for every skill, such as Project Setup for `ab-project-start` and Brainstorming for `ab-brainstorming`. Two skills, `ab-plugin-update` and `ab-migrate`, stay manual-only, so Codex runs them only when you type their name.
 
@@ -202,8 +206,8 @@ What each tool supports:
 
 | Tool | Hooks | Helpers | Manual-only skills |
 |---|---|---|---|
-| Claude Code | 10 handlers | Subagents, worktree isolation | Kept out of the model's list |
-| Codex | 5 handlers, after you trust them in `/hooks` | Subagents, file ownership | Kept out of the model's list |
+| Claude Code | 9 handlers | Subagents, worktree isolation | Kept out of the model's list |
+| Codex | 4 handlers, after you trust them in `/hooks` | Subagents, file ownership | Kept out of the model's list |
 | Antigravity | None | Subagents, worktree isolation | Kept out of the model's list (smoke test on 1.2.16) |
 | Grok Build | None | Subagents, worktree isolation | Kept out of the model's list |
 | Pi | None | With the `pi-subagents` package; inline without it | Kept out of the model's list |
@@ -254,7 +258,7 @@ For a well-defined feature you want built hands-off, the ship runner drives `ab-
 
 ### What the runner does
 
-1. Preflight. It checks that the tool is installed and signed in, records the remote and branch it will push to, and probes whether the tool's headless posture can write to `.git`. Where it cannot (Codex `workspace-write`), the skill leaves its work uncommitted with the message in `.agent-blueprint/run/commit-msg.md`, and the runner commits after each iteration.
+1. Preflight. It checks that the tool is installed and signed in, records the remote and branch it will push to, and probes whether the tool's headless posture can write to `.git`. Where it cannot (Codex `workspace-write`), the skill leaves its work uncommitted with the message in `.agent-blueprint/run/commit-msg.md`, and the runner commits after each iteration. The runner's own commits and pushes skip the repository's git hooks, so run such checks in CI too.
 2. The loop. Every iteration is a new headless session with a clean context. The skill locks the requirements as decisions, writes and verifies a plan, deepens it with research, builds it through `ab-orchestrate`, reviews and fixes until no P1 finding is left (three rounds at most by default), records what it learned, commits, and writes the pull request body. Between iterations the runner reads `.agent-blueprint/run/state.json`.
 3. The finish check. Text the agent prints never ends a run. It is done only when the state file says `done`, there are new commits since the recorded base, the pull request body exists, and the provenance record names the skill and its version.
 4. Publishing. The runner scans every commit the push would publish (each one the remote does not have yet, plus the run's own), their messages and the pull request body for secrets, including any `.env` file a commit added. Then it pushes exactly the commit it scanned, only to the remote and branch it recorded, and opens or updates the pull request. It stops as `needs-human` instead if it cannot read the remote's branches, if the git configuration (any file git reads, `.git/config` included) or the place a push would go changed during the run, or if those commits touch `.github/workflows` or `.github/actions` and you did not pass `--allow-ci-changes`. After it publishes, the runner deletes the run's working files under `.agent-blueprint/run/` (`state.json`, `pr-body.md`, `commit-msg.md`, `stop-guard.json` and the `provenance/` folder) and its own record outside the working tree. It keeps the logs, so the pull request and the logs are the record of a published run.
@@ -309,8 +313,8 @@ Plugin (installed in your tool, zero files in your project)
 ├── 53 skills            skills/<name>/SKILL.md with references/ (prompt files, procedures) and optional scripts/ and assets/
 │                        ab-build-pipeline, ab-ship-pipeline, ab-brainstorming, ab-review-swarm, ab-orchestrate, ab-migrate, ...
 ├── 30 helper prompts    skills/<skill>/references/agents/<name>.md: a helper runs it where the tool has subagents, the session follows it where not
-└── 10 hooks             hooks/claude-code.json (session-start, prompt-guard, validate-commit, sdd-cache pre and post, context-monitor,
-                         read-injection-scanner, ship-loop, task-completed, teammate-idle) and hooks/codex.json (five of them)
+└── 9 hooks              hooks/claude-code.json (session-start, prompt-guard, validate-commit, sdd-cache pre and post,
+                         read-injection-scanner, ship-loop, task-completed, teammate-idle) and hooks/codex.json (four of them)
 
 your-project/ (scaffolded by ab-project-start)
 ├── AGENTS.md              # Project instructions; every tool reads it
@@ -406,7 +410,7 @@ The repository checks itself against its own files, not against numbers someone 
 
 | Command | Checks |
 |---------|--------|
-| `bash scripts/check-drift.sh` | Count claims in the manifests, the README, `AGENTS.md` and the README hero's source in `site/motion/readme-hero/` match the tree: 53 skills, 10 hooks, 30 helper prompts, and Codex's description counts the command handlers in `hooks/codex.json`. The site source in `site/src/` and the other motion sources in `site/motion/` state no literal skill, helper or hook count, and every skill sits in exactly one README phase table. It also fails when README.md or the site source brings back adoption or ecosystem wording |
+| `bash scripts/check-drift.sh` | Count claims in the manifests, the README, `AGENTS.md` and the README hero's source in `site/motion/readme-hero/` match the tree: 53 skills, 9 hooks, 30 helper prompts, and Codex's description counts the command handlers in `hooks/codex.json`. The site source in `site/src/` and the other motion sources in `site/motion/` state no literal skill, helper or hook count, and every skill sits in exactly one README phase table. It also fails when README.md or the site source brings back adoption or ecosystem wording |
 | `npx astro check` (in `site/`) | Type errors in the site's `.astro` and TypeScript files, under Astro's strict settings. Run it after `npm ci` in `site/` |
 | `python3 scripts/check-site.py site/dist` | The built site against the tree: one page per skill, each helper prompt once on the Skills page, the counts and version the pages state, no `SKILL.md` in the build, no adoption or ecosystem wording, internal links that resolve, and a title, description and canonical link on every page. Build the site first with `npm ci` and `npm run build` in `site/`, which needs Node 22.12 or later |
 | `node --test 'site/test/**/*.test.mjs'` | The site's data modules against the tree, such as the README, SKILL.md, release and tutorial parsers, each section's page order and llms.txt. On the built pages: a title and description of their own, the sitemap, the Changelog page, no Kit page (it is served by `npm run dev` only), islands that hydrate only on first interaction, and no script or stylesheet from another origin. Run it from the repository root with the glob quoted, after the site build: without `site/dist` the built-page tests skip |
@@ -425,7 +429,7 @@ Helpers run one at a time or in coordinated groups. The same patterns work in ev
 
 ### Team work (`ab-orchestrate`)
 
-`ab-orchestrate` runs a plan as a team, with your session as the lead. The lead keeps a task ledger in `.agent-blueprint/team/<run>/`, groups the tasks into waves by dependency (tasks that share a file never share a wave), and starts one helper per task, each owning its files or working in its own worktree. Only the lead commits: it integrates each finished task, commits it, and runs an integration check between waves. A wave has four tasks by default and never more than the tool's helper limit in `skills/ab-orchestrate/references/host-limits.tsv` (Claude Code 20, Codex 4, Pi 4 with `pi-subagents`, Hermes 3 interactive and 2 one-shot; Antigravity, Grok Build, Cursor CLI and Amp document no limit). A run can resume from the ledger in another session or another tool.
+`ab-orchestrate` runs a plan as a team, with your session as the lead. The lead keeps a task ledger in `.agent-blueprint/team/<run>/`, groups the tasks into waves by dependency (tasks that share a file never share a wave), and starts one helper per task, each owning its files or working in its own worktree. Only the lead commits: it integrates each finished task, commits it, and runs an integration check between waves. It looks at the checkout before and after every wave, so edits you make meanwhile stay out of its commits. A wave has four tasks by default and never more than the tool's helper limit in `skills/ab-orchestrate/references/host-limits.tsv` (Claude Code 64, Codex 4, Pi 4 with `pi-subagents`, Hermes 3 interactive and 2 one-shot; Antigravity, Grok Build, Cursor CLI and Amp document no limit). A run can resume from the ledger in another session or another tool.
 
 <p align="center">
   <img src="docs/images/wave-orchestration.png" alt="Wave orchestration: dependency-ordered waves with an integration check between them" width="90%">
@@ -472,7 +476,7 @@ A typical feature combines them: `ab-deep-research`, then `ab-brainstorming`, th
 
 ## Model and effort
 
-The blueprint never picks a model or an effort level for you, in any tool. No skill or helper prompt sets either one, so a pipeline reasons at whatever level your session runs, and a helper inherits that choice wherever the tool passes it on. A prompt whose role header says it is safe at lower effort may run lower only where the tool takes a per-helper effort and you have not asked for your level everywhere. The blueprint never switches models to save effort.
+The blueprint never picks a model or an effort level for you, in any tool. No skill or helper prompt sets either one, so a pipeline reasons at whatever level your session runs, and a helper inherits that choice wherever the tool passes it on. The blueprint never switches models to save effort.
 
 | Tool | Set the model | Set the effort | Do helpers inherit them? |
 |---|---|---|---|
@@ -487,15 +491,15 @@ The blueprint never picks a model or an effort level for you, in any tool. No sk
 
 ### Claude Code specifics
 
-Opus 5.5 is the default model on every plan from CLI 2.1.280. Fable 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5 start sessions at `medium` effort, Opus 4.7 at `xhigh` and other models at `high`. A level set with `--effort`, `/effort` or the environment variable wins over settings, and settings win over the model default. To make these models think less, lower the level: a prompt line asking for less thinking does little on them. Some reference points:
+Opus 5.6 is the default model from CLI 2.1.354. Fable 5.2, Opus 5.6, Sonnet 5.6 and Haiku 5.5 start sessions at `medium` effort, Opus 4.7 at `xhigh` and other models at `high`; a level you saved for Opus 5.5 or Sonnet 5.5 does not carry over to 5.6. A level set with `--effort`, `/effort` or the environment variable wins over settings, and settings win over the model default. To make these models think less, lower the level: a prompt line asking for less thinking does little on them. Some reference points:
 
 | Session setting | Fits |
 |-----------------|------|
-| Opus 5.5 at `high` | A solid default for pipeline runs |
-| Opus 5.5 at `xhigh`, or Fable 5.2 at `high` | Hard, long or high-stakes work; slower and costlier (Fable 5.2's API price per token is twice Opus 5.5's) |
-| Opus 5.5 at `medium` (its starting level) or lower | Small tasks, quick fixes and questions |
+| Opus 5.6 at `medium` (its starting level) | The default for pipeline runs; where Anthropic's guide says to start |
+| Opus 5.6 at `high` or `xhigh`, or Fable 5.2 at `high` | Hard, long or high-stakes work; slower and costlier (Fable 5.2's API price per token is twice Opus 5.6's) |
+| Opus 5.6 at `low` | Small tasks, quick fixes and questions |
 
-Helpers: a helper runs at the session's level on the session's model. The Agent tool takes a per-helper `effort` since 2.1.292, so a step marked safe at lower effort may start its helper lower there (the Lower effort snippet), and `CLAUDE_CODE_SUBAGENT_EFFORT` sets one level for every helper that names none. A helper on another model would use that model's saved or default level (2.1.317); no skill sets a helper model.
+Helpers: a helper runs at the session's level on the session's model. `CLAUDE_CODE_SUBAGENT_EFFORT` sets one level for every helper that names none. A helper on another model would use that model's saved or default level (2.1.317); no skill sets a helper model.
 
 The ship runner passes no model or effort flag of its own, so an unattended run uses the defaults you saved in the tool.
 
@@ -560,7 +564,7 @@ Each skill is a folder under `skills/` with a `SKILL.md` that stays under 8,000 
 | Skill | What it does | When |
 |-------|-------------|------|
 | [ab-finishing-a-development-branch](skills/ab-finishing-a-development-branch/) | Tests, a plan audit against the diff, then merge locally, push and open a PR, or keep the branch; discards only on request | After all tests pass |
-| [ab-pr-workflow](skills/ab-pr-workflow/) | The pull request lifecycle: checks on the pushed commit, a body that states the motivation and is scanned for secrets, self-review, comment resolution, merge onto a green main | Creating or finishing a PR |
+| [ab-pr-workflow](skills/ab-pr-workflow/) | The pull request lifecycle: checks on the pushed commit, a body that states the motivation, a secret scan of the body and every outgoing commit, self-review, comment resolution, merge onto a green main | Creating or finishing a PR |
 | [ab-session-wrap](skills/ab-session-wrap/) | Ends a session from git history and the file system: rewrites the Session Continuity notes in `docs/context/STATUS.md`, records learnings, updates the docs | End of a session |
 | [ab-knowledge-compounding](skills/ab-knowledge-compounding/) | Records a solved problem in `docs/solutions/` with search terms and cross-links | After a non-trivial problem |
 | [ab-changelog-generation](skills/ab-changelog-generation/) | Release notes from git history in Keep a Changelog format | Preparing a release |
@@ -683,20 +687,20 @@ After installing, ask for the `ab-project-start` skill to fill in:
 
 ### Adding your own skills
 
-The blueprint's skills are installed once. Project-specific skills live in your project's own skills folder (`.agents/skills/` for the tools that read it, or wherever your tool looks). Ask for the `ab-writing-skills` skill to write one; it holds the rules and the test-first method:
+The blueprint's skills are installed once. Project-specific skills live in your project's own skills folder (`.agents/skills/` for the tools that read it, or wherever your tool looks). Ask for the `ab-writing-skills` skill to write one; it holds the rules and a test against a baseline:
 
 - agentskills frontmatter only (`name`, `description`, plus `argument-hint` and `disable-model-invocation`), no `model` or `effort`
 - the whole `SKILL.md` under 8,000 bytes, with detail moved into `references/` at the point of use
 - other skills named in prose, never with a slash, because every tool invokes skills differently
-- steps that depend on the tool written with the capability snippets in `skills/ab-writing-skills/references/capability-snippets.md` (helper step, asking the user, task tracking, lower effort, working folder, provenance, no-commit mode, bundled scripts), so the skill runs in every tool
+- steps that depend on the tool written with the capability snippets in `skills/ab-writing-skills/references/capability-snippets.md` (helper step, asking the user, task tracking, working folder, provenance, no-commit mode, bundled scripts), so the skill runs in every tool
 - no tool variables such as `${CLAUDE_PLUGIN_ROOT}`, no `$ARGUMENTS`, no path outside the skill's own folder
 
 ```text
 > Create a skill for database migration workflows
 # The ab-writing-skills skill will:
-# 1. Write a failing test scenario
-# 2. Create the skill
-# 3. Verify it handles the scenario
+# 1. Run a few realistic tasks without the skill
+# 2. Write the smallest text that fixes the failures
+# 3. Run the same tasks with it, then trim what makes no difference
 ```
 
 ### Adding your own helper prompts
@@ -713,8 +717,8 @@ The blueprint uses a tool's native features only as opt-ins: no pipeline depends
 | Claude Code `/goal` | A complement for interactive runs; the ship runner and its state file are the guarantee, because a skill cannot invoke `/goal` and it does not run headless | None; generally available in the CLI |
 | Native `/loop` and ScheduleWakeup (Claude Code) | Adds scheduled reruns, but `/loop` stays in one session and does not reset context, stop on repeated failure or notice a run getting worse, so `ab-autonomous-loop` keeps its own circuit breaker and degradation checks | None |
 | Workflow tool, `/workflows`, ultracode (Claude Code) | Opt-in for very large autonomous fan-outs; wave orchestration stays the portable default | Paid plans, the API and Bedrock, Vertex or Foundry; in `claude -p` only behind a `Workflow` allow rule, auto or bypass mode, or a PreToolUse hook |
-| Fast mode (Claude Code) | Opt-in only | Fable 5.2 (2.1.321 or later) and Opus 5.5; Opus 5 and Opus 4.8 as a research preview, and Opus 4.8's fast mode ends on 2026-11-30 |
-| Session limits (Claude Code) | Swarms and research stay within the native limits: since CLI 2.1.224 there is no per-session subagent total, only a concurrency cap and a nesting depth; `host-limits.tsv` records the other tools' limits | 20 concurrent subagents by default (`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`), spawn depth 3 (`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`), 200 web searches per session |
+| Fast mode (Claude Code) | Opt-in only | Fable 5.2 (2.1.321 or later) and Opus 5.5; Opus 5 as a research preview. Opus 5.6 has none yet, and Opus 4.8's ended on 2026-11-30 |
+| Session limits (Claude Code) | Swarms and research stay within the native limits: since CLI 2.1.224 there is no per-session subagent total, only a concurrency cap and a nesting depth; `host-limits.tsv` records the other tools' limits | 64 concurrent subagents by default, 32 on a machine with 4 GB of memory or less (`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`; 20 before 2.1.349), spawn depth 3 (`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`), 200 web searches per session |
 | Native injection hardening (Claude Code Agent tool) | Adds to the blueprint's own read and write scanners (Claude Code and Codex hooks) and the data markers helpers wrap around external text, which cover the main-session reads and writes native hardening does not see | None |
 | Bundled `/deep-research` workflow (Claude Code) | Claude Code bundles a web-search workflow of that name; the blueprint's research swarm is `ab-deep-research`, so the two names do not collide | None |
 | Codex plugin listing | Codex's `$` picker shows each skill's display name and one-line description, and Codex offers `ab-project-start` right after install | Checked on Codex 0.160.0 |
@@ -773,7 +777,6 @@ Large features can fill a session's context. The blueprint has several layers ag
 | Layer | Mechanism | What it does |
 |-------|-----------|-------------|
 | Prevention | Helper isolation | Where the tool has subagents, each helper works in a fresh context and the main session sees only its output |
-| Detection | `context-monitor.js` (PostToolUse hook, Claude Code and Codex) | Warns at 150 tool calls, escalates at 200, and flags eight or more reads in a row without progress |
 | Fresh context per iteration | The ship runner | Starts a new headless session per iteration in any tool; state persists through git, the plan file and `state.json` |
 | Session guard | `ship-loop.sh` (Stop hook, Claude Code and Codex) | Keeps an interactive ship run from stopping while `state.json` says `running`; stands down under the runner |
 | Circuit breakers | `ab-autonomous-loop` | Stops after three iterations with no progress or five identical errors, notices rising difficulty and churn on the same files, and writes a reflection before every retry |
@@ -829,7 +832,7 @@ Before the release, each of the eight tools installed Agent Blueprint by its own
 | Tool | Version tested | Result |
 |---|---|---|
 | Claude Code | 2.1.296 | Installs with each skill once; every check passes |
-| Codex | 0.160.0 | Installs with each skill once; every check passes, and all five hooks run once trusted |
+| Codex | 0.160.0 | Installs with each skill once; every check passes, and every hook runs once trusted |
 | Antigravity | 1.3.3 | Installs with each skill once; every check passes |
 | Cursor CLI | 2026.10.01 | Installs with each skill once, through Claude Code's plugin or `--plugin-dir`; every check passes |
 | Grok Build | 1.0.34 and 1.0.52 | Installs with each skill once; discovery, hooks, the manual-only rule and debugging pass |
@@ -842,10 +845,11 @@ An evaluation then ran the same fixture tasks on v3.8.0 and v4.0.0 in Claude Cod
 ## Release history
 
 <details>
-<summary>v2.3 to v4.3.3</summary>
+<summary>v2.3 to v4.4.0</summary>
 
 | Version | Date | What changed |
 |---|---|---|
+| v4.4.0 | 2026-12-31 | Shorter skills for the current models, fixes for runs that could lose files or miss findings, and no context monitor hook. Model, effort and limit notes for Opus 5.6, Codex 0.180 and the other tools. |
 | v4.3.3 | 2026-12-05 | The pipelines spend less on helpers, and every review, plan check and reproduction check still runs in a fresh subagent. ab-systematic-debugging reproduces before its first edit, a review re-checks fixes in the session, and the framework docs researcher answers only what its brief names: 21 percent cheaper at `xhigh` on the smoke eval. |
 | v4.3.2 | 2026-11-23 | The build and ship pipelines start research helpers only when a change calls for them, ab-requesting-code-review holds one risk list that sends a change to ab-review-swarm, and a dependency the user named is added unless a maintenance, license or security check flags it. |
 | v4.3.1 | 2026-11-22 | The hosted agent moves to eve 1.3.0: `edit_file` carries the `write_file` guards, Postgres copies run the world's own recovery, and reasoning `none` is refused for Anthropic roster roles. `install.sh` stops a host CLI that never answers, ab-executing-plans' stop list matches its decision boundary, and `tests/smoke/eval.sh --compare` measures one build against another or against no plugin. |
@@ -886,7 +890,7 @@ Whichever you already use. The tables under [Install](#install) show what each o
 <details>
 <summary><strong>Does it work without hooks?</strong></summary>
 
-Yes. Hooks exist only for Claude Code (`hooks/claude-code.json`, 10 handlers) and Codex (`hooks/codex.json`, 5; Codex runs them after you trust them in `/hooks`). The other six tools lose only what the hooks add: the session-start pointer to `docs/context/STATUS.md`, the injection scanners on reads and writes, the context monitor, the commit-message check, the fetch cache, the ship-pipeline Stop guard and the Agent Teams gates. No pipeline depends on any of them, and the ship runner drives an unattended run through `state.json` in every tool.
+Yes. Hooks exist only for Claude Code (`hooks/claude-code.json`, 9 handlers) and Codex (`hooks/codex.json`, 4; Codex runs them after you trust them in `/hooks`). The other six tools lose only what the hooks add: the session-start pointer to `docs/context/STATUS.md`, the injection scanners on reads and writes, the commit-message check, the fetch cache, the ship-pipeline Stop guard and the Agent Teams gates. No pipeline depends on any of them, and the ship runner drives an unattended run through `state.json` in every tool.
 </details>
 
 <details>

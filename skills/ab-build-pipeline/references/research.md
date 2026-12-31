@@ -18,5 +18,3 @@ Prompt files and inputs:
 - `references/agents/learnings-researcher.md`: Search docs/solutions/ for relevant prior work related to: [feature]. Return findings as bullet points.
 - `references/agents/framework-docs-researcher.md`: For [framework] [installed version, or the target of an add or upgrade], answer only: [each API call or option the design will use; for an upgrade, what changed in them between the two versions]. Return the installed version, each call's signature and the gotchas that would change the code, each with its source. Read the installed copy first (for an upgrade, the target version's docs) and the web only for what it cannot answer; stop when every question is answered.
 - `references/agents/codebase-context-mapper.md`: Map all files and dependencies affected by: [feature description]. Identify integration points and potential conflicts.
-
-**Lower effort.** This step is safe at lower effort. If your host lets you set effort for a single helper, you may start this one lower, unless the user asked for their level everywhere; otherwise it runs at the session's level. Never switch models to save effort.

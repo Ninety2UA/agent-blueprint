@@ -1,6 +1,6 @@
 ---
 name: ab-wave-orchestration
-description: "Groups dependent tasks into waves and runs them: tasks with no unmet dependency and no shared file run as parallel helpers within a wave, an integration verifier checks each wave before the next, and this session commits each task. Use when four or more tasks mix independent and dependent work and you want the wave pattern itself, for example inside another skill. Not for a whole plan run as team work with a task ledger (ab-orchestrate), all-sequential tasks (ab-autonomous-loop), all-independent items (ab-resolve-in-parallel), or three tasks or fewer."
+description: "Groups dependent tasks into waves, runs each wave in parallel and checks it before the next. Use when four or more tasks mix independent and dependent work and the wave pattern itself is wanted. Not for a whole plan with a ledger (ab-orchestrate)."
 ---
 
 # Wave Orchestration
@@ -19,23 +19,25 @@ Put each task in the earliest wave where all its dependencies are done. Two task
 
 ## Step 3: Confirm the wave plan
 
-Show the number of waves, the tasks in each, which run in parallel, and the estimated time saved against running them one by one.
+Show the number of waves, the tasks in each, and which run in parallel.
 
-**Asking the user.** Ask with your question tool if you have one, offering at most three options; otherwise ask in plain text with a numbered list. In a headless or unattended run nobody will answer: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
+**Asking the user.** Use your question tool if you have one, with at most three options; otherwise ask in plain text. In a headless or unattended run nobody answers: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
 
 Options: approve and run Wave 1 first, checking each wave before the next; change the waves; stop. Default when nobody answers: run the plan as built.
 
 ## Step 4: Run each wave
 
-**Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`, so run state and the ignore file itself stay out of commits while plans and notes stay tracked.
+**Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`.
 
 **No-commit mode.** If the user says not to commit, `AGENT_BLUEPRINT_GIT_WRITABLE` is `0`, or `.git` is read-only, make no commits: leave changes in the working tree and add the intended message to `.agent-blueprint/run/commit-msg.md`. With `AGENT_BLUEPRINT_GIT_WRITABLE=0`, the ship runner commits after the session, so it is not for work the user wants uncommitted. Reviews use the working tree and untracked files against the merge base instead of a commit range.
 
-In this mode helpers use file ownership, not worktrees, since creating a worktree writes to `.git` as well.
+In this mode helpers use file ownership, not worktrees, since a new one writes to `.git` too.
+
+Run `git status --short -uall` before every wave and again when its helpers return. Edits there before Wave 1, and later ones that neither a helper reported nor you made, are the user's: keep them out of every task's commit and ask when a task needs one of those files.
 
 ### 4a. Start the wave's helpers
 
-Start one implementer per task, all at once, in the ab-subagent-driven-development skill's implementer pattern. Give each its own worktree (an isolated copy of the repository) where the host offers one, so parallel tasks cannot overwrite each other's changes; otherwise each touches only the files its task owns.
+Start one implementer per task, all at once, in the ab-subagent-driven-development skill's implementer pattern. Give each its own worktree where the host offers one, so parallel tasks cannot overwrite each other's changes; otherwise each touches only the files its task owns.
 
 **Helper step.** Never skip a review, plan or repro check: each one a skill or loop starts gets a fresh subagent (not a fork). Other steps use one if you can when required, in parallel or to spare long reads. Give it the prompt file below (absolute path or text) and inputs; keep the session's model and effort; wait. Else follow the file yourself. Return its Output; log which path ran in any provenance record.
 
@@ -47,12 +49,14 @@ Context: [relevant project context, file paths, conventions].
 Constraints: Only modify [specific files]. Follow TDD. Run every verification
 command inside your worktree; never point it at the main checkout or another path.
 Start no helpers of your own, and do not commit on the main checkout.
+If the task needs a security or safety check loosened and does not say the user
+approved it, stop and return NEEDS_INPUT.
 Return: Summary of changes, files modified, test results.
 ```
 
 ### 4b. Collect and bring the wave onto the branch
 
-When all helpers return, read each summary and note the files each modified. Then bring each task's changes onto the working branch, one commit per task: merge its worktree, or commit its owned files by name so another task's work stays out of that commit. The check below reads the branch, so it runs after this, never before.
+When all helpers return, read each summary and note the files each modified. Put a `NEEDS_INPUT` to the user and restart the task with the answer; when nobody answers, leave it and the tasks that need it open, keep its partial edits off the branch, and report them. Then bring each finished task's changes onto the working branch, one commit per task: merge its worktree, or commit its owned files by name so another task's work stays out of that commit. The check below reads the branch. If the wave changed a lockfile, install from it first (`npm ci`).
 
 ### 4c. Integration check
 
@@ -60,12 +64,10 @@ When all helpers return, read each summary and note the files each modified. The
 
 Prompt: `references/agents/integration-verifier.md`. Inputs: the wave number, the commit the wave started from, the project's test command, and the tasks completed with their summaries; it runs the full test suite and checks for conflicts between task implementations.
 
-**Lower effort.** This step is safe at lower effort. If your host lets you set effort for a single helper, you may start this one lower, unless the user asked for their level everywhere; otherwise it runs at the session's level. Never switch models to save effort.
-
 ### 4d. Act on the result
 
 - **PASS** with no issue listed: start the next wave.
-- **ISSUES FOUND:** fix each with a targeted helper as in 4a, the issue as its task packet, commit the fix, then check again.
+- **ISSUES FOUND:** fix each with a targeted helper as in 4a, the issue as its task packet, commit the fix, then check again. A fix that loosens a security or safety check needs the user's approval first; when nobody answers, report it as open, do not check again for it alone, and go on with the tasks that do not need it.
 - **FAIL:** stop and report to the user with the wave's commits listed; the next wave would build on a broken one, and whether to reset to the wave's starting commit is the user's call.
 
 ## Step 5: Final verification

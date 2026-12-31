@@ -16,31 +16,25 @@ A step that starts several helpers at once uses the snippet once and lists every
 
 ## asking-the-user
 
-**Asking the user.** Ask with your question tool if you have one, offering at most three options; otherwise ask in plain text with a numbered list. In a headless or unattended run nobody will answer: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
+**Asking the user.** Use your question tool if you have one, with at most three options; otherwise ask in plain text. In a headless or unattended run nobody answers: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
 
 Use it at every point where the skill waits for the user. The next paragraph gives the default, for example: "Default when nobody answers: keep the current plan."
 
 ## tracking-tasks
 
-**Tracking tasks.** The plan file's checkboxes are the record of progress: tick each one when its task is done and verified, so another session or another tool can continue from there. A host task list, if you have one, may mirror them, but it never replaces them.
-
-## lower-effort
-
-**Lower effort.** This step is safe at lower effort. If your host lets you set effort for a single helper, you may start this one lower, unless the user asked for their level everywhere; otherwise it runs at the session's level. Never switch models to save effort.
-
-Paste it only at steps that are safe at lower effort, such as mechanical checks and searches. The step's prompt file says the same in its role header.
+**Tracking tasks.** The plan file's checkboxes are the record of progress: tick each one when its task is done and verified, so another session or tool can continue from there. A host task list never replaces them.
 
 ## working-folder
 
-**Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`, so run state and the ignore file itself stay out of commits while plans and notes stay tracked.
+**Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`.
 
 Paste it at the first step that writes under `.agent-blueprint/`.
 
 ## provenance-record
 
-**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "{{name}}", "version": "{{version}}", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/{{name}}.json`. It replaces any older record, and the Working folder step above has already made sure of `.agent-blueprint/.gitignore`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`. The record tells a run, and the smoke test, which skill ran and how; it is not a security control.
+**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "{{name}}", "version": "{{version}}", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/{{name}}.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
 
-Paste it right after the Working folder snippet in every pipeline skill, which also carries `metadata.version` in its frontmatter. The sync tool fills that skill's `name` and `metadata.version` into `{{name}}` and `{{version}}`, so a version change needs a sync as well. The command lets the shell write the time: a model asked to compose the file by hand has skipped it as bookkeeping, and has once written an unevaluated shell expression as the time. The fields are defined in the ab-ship-pipeline skill's run-state reference.
+The record tells a run, and the smoke test, which skill ran and how; it replaces any older one and is not a security control. Paste it right after the Working folder snippet in every pipeline skill, which also carries `metadata.version` in its frontmatter. The sync tool fills that skill's `name` and `metadata.version` into `{{name}}` and `{{version}}`, so a version change needs a sync as well. The command lets the shell write the time: a model asked to compose the file by hand has skipped it as bookkeeping, and has once written an unevaluated shell expression as the time. The fields are defined in the ab-ship-pipeline skill's run-state reference.
 
 ## no-commit-mode
 

@@ -66,6 +66,9 @@ Every statement in the map rests on something you read: a file path, a line, a d
 |------|----------|-------------|----------|
 | [area] | High/Med/Low | [what's wrong] | [file:line] |
 
+### Unmapped
+- [part of the focus area you did not read, and why; or `none`]
+
 ### Recommendations
 1. [Priority recommendation with rationale]
 ```

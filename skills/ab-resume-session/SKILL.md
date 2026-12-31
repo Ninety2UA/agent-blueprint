@@ -1,6 +1,6 @@
 ---
 name: ab-resume-session
-description: "Reloads what earlier sessions left (the Session Continuity section and the rest of docs/context/STATUS.md, STATE.md, GOALS.md, BACKLOG.md, the latest checkpoints), checks git state and whether HEAD moved since the handoff, then presents an orientation of status, the last session's own pointers and the recorded traps, and asks where to start. Use when the user wants to resume, continue or pick up earlier work or asks what they were working on, or opens a new session with only a greeting in a project whose STATUS.md has session history. Not for a new project with no history (ab-project-start) or a quick status overview without resuming work (ab-project-status)."
+description: "Reloads what the last session left, checks whether the code moved since, and asks where to start. Use when the user wants to continue earlier work, asks where things were left, or opens a session with only a greeting in a project with history. Not for a status overview (ab-project-status)."
 ---
 
 # Resume Session
@@ -46,6 +46,7 @@ git merge-base --is-ancestor <head> HEAD && echo ancestor
 git log --oneline --no-merges <head>..HEAD
 ```
 
+- A shallow clone (`git rev-parse --is-shallow-repository` prints `true`): the history needed is missing, so report "can't tell" and treat it as a moved HEAD.
 - Zero or one commit listed: fresh (the one commit is ab-session-wrap's own wrap commit).
 - More than one commit listed: warn "HEAD moved since the handoff" and list the commits.
 - `<head>` doesn't resolve, or is not an ancestor of HEAD (a squash or rebase merge rewrote history; the old sha may still resolve from the branch or reflog): anchor on the last commit that touched the file instead, then re-run the count from there: `git log -1 --format=%H -- docs/context/STATE.md`.
@@ -70,6 +71,6 @@ Structure the orientation as status, pointers, traps.
 
 Then ask whether to continue from here or work on something else.
 
-**Asking the user.** Ask with your question tool if you have one, offering at most three options; otherwise ask in plain text with a numbered list. In a headless or unattended run nobody will answer: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
+**Asking the user.** Use your question tool if you have one, with at most three options; otherwise ask in plain text. In a headless or unattended run nobody answers: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
 
 Options: 1. Continue from the "Start here" step. 2. Work on something else (the user names it). Default when nobody answers: continue from the "Start here" step, or from STATE.md's first Next Step when there is none; stop after the orientation instead if neither names a step or the freshness check warned that HEAD moved, because the recorded step may already be done.

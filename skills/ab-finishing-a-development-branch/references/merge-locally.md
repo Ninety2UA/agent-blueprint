@@ -15,6 +15,7 @@ git merge <feature-branch>
 <test command>
 
 # If tests pass: the worktree goes first (git refuses to delete a branch a worktree still holds), then the branch
+git -C <worktree-path> -c core.quotePath=false ls-files -oi --exclude-standard | grep -E '(^|/)\.env|^\.agent-blueprint/' | grep -vE '(^|/)node_modules/|^\.agent-blueprint/(\.gitignore$|run/provenance/)'   # any output: keep the worktree, show it, ask
 git worktree remove <worktree-path>   # skip when the branch had no worktree
 git branch -d <feature-branch>
 ```

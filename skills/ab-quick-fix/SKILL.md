@@ -1,18 +1,18 @@
 ---
 name: ab-quick-fix
-description: "Makes a small, well-understood change through a short test-first loop: checks that the change qualifies (under three files, obvious approach), writes a failing test, makes the minimal fix, runs the full test suite, build and lint, and commits on a branch. Use when the change is a bug fix whose cause is known, a typo, copy or config change, a rename, a changed default or minor refactor within one module, or a test for existing behavior, whatever the user calls it. Not for changes touching three or more files, new public APIs, endpoints or schemas, data-model changes, or an unclear approach (use ab-brainstorming, then ab-build-pipeline), nor for a bug whose cause is not yet known (use ab-systematic-debugging first)."
+description: "Makes a small, understood change test-first and commits it. Use when the change touches under three files and the approach is obvious: a known bug, a typo, a config value, a rename. Not for new public APIs or schemas (ab-brainstorming) or a bug whose cause is unknown (ab-systematic-debugging)."
 argument-hint: "[describe the change]"
 metadata:
-  version: "4.3.3"
+  version: "4.4.0"
 ---
 
 # Quick Fix — Lightweight Change Workflow
 
 A finished quick fix is one commit on a branch that holds the change and a test that failed before it and passes after, with the full test suite, build and lint green. The workflow stays this short only because the change is small and its approach obvious; when either stops being true, hand over to the full workflow.
 
-**Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`, so run state and the ignore file itself stay out of commits while plans and notes stay tracked.
+**Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`.
 
-**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-quick-fix", "version": "4.3.3", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-quick-fix.json`. It replaces any older record, and the Working folder step above has already made sure of `.agent-blueprint/.gitignore`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`. The record tells a run, and the smoke test, which skill ran and how; it is not a security control.
+**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-quick-fix", "version": "4.4.0", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-quick-fix.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
 
 ## Step 1: Qualification Check
 
@@ -54,17 +54,9 @@ Commit on a branch unless the user said otherwise; on the default branch, create
 
 ```bash
 git add [specific files]
-git commit -m "[type](scope): [description]"
+git commit -F - <<'EOF'
+[type](scope): [description]
+EOF
 ```
 
 **No-commit mode.** If the user says not to commit, `AGENT_BLUEPRINT_GIT_WRITABLE` is `0`, or `.git` is read-only, make no commits: leave changes in the working tree and add the intended message to `.agent-blueprint/run/commit-msg.md`. With `AGENT_BLUEPRINT_GIT_WRITABLE=0`, the ship runner commits after the session, so it is not for work the user wants uncommitted. Reviews use the working tree and untracked files against the merge base instead of a commit range.
-
-## Common Rationalizations
-
-| Rationalization | Reality |
-|---|---|
-| "It's quick, I'll skip the failing test" | Quick-fix without a test is a guess. The test is what makes the fix verifiable; skipping it means you can't tell if you fixed anything. |
-| "The qualification check feels like overhead" | Misqualifying a complex change as ab-quick-fix is how two-file fixes balloon into 12-file regressions. The check is the cheapest insurance. |
-| "Two files now, but I'm sure it'll stay small" | If you're sure, prove it: scope it, do it, commit. If scope creeps mid-fix, stop and switch to `ab-build-pipeline`. Don't backfill design after the fact. |
-| "I'll skip lint — it's just style" | Lint catches structural issues alongside style. Quick-fix is short; lint is fast; run it. |
-| "Trivial fix, I'll commit straight to main" | Quick-fix is fast, not unreviewed. Commit to a branch unless explicitly told otherwise. |

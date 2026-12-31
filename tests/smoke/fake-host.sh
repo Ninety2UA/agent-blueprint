@@ -98,7 +98,7 @@ assert Path.cwd().resolve() in trace.parents, trace
 assert subprocess.run(["git", "check-ignore", "-q", str(trace)]).returncode == 0, trace
 print("Codex hooks seed: validateCommit=true; trace ignored in work folder")
 PY
-        for handler in session-start.js prompt-guard.js validate-commit.js context-monitor.js ship-loop.sh; do
+        for handler in session-start.js prompt-guard.js validate-commit.js ship-loop.sh; do
             if [ "$MODE" = codex-four ] && [ "$handler" = prompt-guard.js ]; then continue; fi
             trace_host=codex
             if [ "$MODE" = codex-wrong-host ] && [ "$handler" = prompt-guard.js ]; then trace_host=other; fi

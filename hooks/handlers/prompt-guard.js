@@ -199,6 +199,14 @@ function movedFileText({ moveSource, removedLines, hunks, unhunkedChanges, conte
   return content;
 }
 
+// Characters a reader does not see: zero-width and bidi controls, soft hyphen, BOM, variation
+// selectors and the Unicode tag block. The patterns run on the text without them too, because one
+// placed inside a marker hides it from the pattern.
+const UNSEEN = /[\u200B-\u200F\u2028-\u202F\u00AD\uFEFF\uFE00-\uFE0F\u{E0000}-\u{E007F}\u{E0100}-\u{E01EF}]/gu;
+// After a letter or bracket a variation selector has no use; after an emoji it is ordinary.
+const HIDDEN_SELECTOR = /[A-Za-z\[\]<>][\uFE00-\uFE0F\u{E0100}-\u{E01EF}]/u;
+const UNICODE_TAG_BLOCK = /[\u{E0000}-\u{E007F}]/u;
+
 let input = '';
 // Exit before the hook timeout (3 s in the hook files) to avoid timeout errors
 const stdinTimeout = setTimeout(() => process.exit(0), 2500);
@@ -237,10 +245,11 @@ process.stdin.on('end', () => {
       if (!content) continue;
 
       const findings = [];
+      const visible = content.replace(UNSEEN, '');
 
       // Scan for injection patterns
       for (const pattern of INJECTION_PATTERNS) {
-        if (pattern.test(content)) {
+        if (pattern.test(content) || pattern.test(visible)) {
           findings.push(pattern.source);
         }
       }
@@ -249,6 +258,9 @@ process.stdin.on('end', () => {
       if (/[\u200B-\u200F\u2028-\u202F\uFEFF\u00AD]/.test(content)) {
         findings.push('invisible-unicode-characters');
       }
+
+      if (UNICODE_TAG_BLOCK.test(content)) findings.push('unicode-tag-block');
+      if (HIDDEN_SELECTOR.test(content)) findings.push('variation-selector');
 
       if (findings.length === 0) continue;
       warnings.push(

@@ -23,7 +23,7 @@ The Verdict: **PASS** when the suite, build, types and lint are clean and no con
 - No baseline results for the wave start: a failing test whose file, or the code it covers, changed in the wave counts as a regression; one untouched by the wave is listed as "pre-existing, unverified".
 - A test command that is unknown and not discoverable from the manifest: Verdict FAIL, with what you looked for.
 - A test run that hangs or exceeds the project's timeout: stop it, report it under Test Results as not completed, Verdict FAIL.
-- A suite that runs zero tests (a wrong path or filter), or that runs none of the tests covering the files the wave changed: Verdict FAIL with "nothing verified", because zero failures out of zero tests is not a pass.
+- A suite that runs zero tests (a wrong path or filter), or that runs none of the tests covering the files the wave changed: Verdict FAIL with "nothing verified", because zero failures out of zero tests is not a pass. The same holds when every test was skipped, when a pipe hid the exit status (`npm test | tail`), and when the run is still going.
 - Many failures from one cause (a broken import that fails a whole suite): report the cause once with the count, not every test.
 
 ## Not your job

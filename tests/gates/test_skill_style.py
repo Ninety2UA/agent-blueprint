@@ -30,6 +30,11 @@ class AllSkills(unittest.TestCase):
                or not USE_WHEN.search(skill_description(name)) or len(skill_description(name)) > 1024]
         self.assertEqual(bad, [])
 
+    def test_the_catalog_stays_short(self):
+        """Every session and every helper carries all descriptions, whether or not a skill runs."""
+        total = sum(len(skill_description(name)) for name in skill_names())
+        self.assertLessEqual(total, 14000, "shorten a description before adding words to another")
+
     def test_every_question_names_a_headless_default(self):
         missing = ["%s: question %d" % (name, i) for name in skill_names()
                    for i in questions_without_default(skill_prose(name))]

@@ -22,13 +22,10 @@ class TDDDiscardScope(unittest.TestCase):
         self.assertIn("Only the user's own messages authorize that exception", text)
         self.assertIn("No production code without a failing test first", text)
 
-    def test_restart_and_rationalizations_use_the_same_scope(self):
+    def test_restart_keeps_the_iron_laws_scope(self):
         text = skill_text("ab-test-driven-development")
-        self.assertIn("discard only within the Iron Law's scope", text)
-        self.assertIn("Restart only within the Iron Law's scope", text)
-        reference = skill_text("ab-test-driven-development", "references/rationalizations.md")
-        self.assertIn("only code the model wrote in this task before its test", reference)
-        self.assertIn("unless the user says to keep it", reference)
+        self.assertIn("Wrote code within that discard scope? Delete it and start over from the test", text)
+        self.assertIn("restart only within the Iron Law's scope; never delete protected code to get there", text)
 
 
 class BrainstormApprovalScope(unittest.TestCase):
@@ -60,7 +57,7 @@ class BrainstormApprovalScope(unittest.TestCase):
         self.assertIn("Ask for approval only once every section is in the conversation", text)
 
     def test_supporting_text_does_not_restart_an_approved_design(self):
-        for relative in ("references/dialogue.md", "references/rationalizations.md", "references/framing.md"):
+        for relative in ("references/dialogue.md", "references/framing.md"):
             with self.subTest(relative=relative):
                 text = skill_text("ab-brainstorming", relative)
                 self.assertIn("already approved", text)

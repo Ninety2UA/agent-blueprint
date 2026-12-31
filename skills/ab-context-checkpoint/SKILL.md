@@ -1,6 +1,6 @@
 ---
 name: ab-context-checkpoint
-description: "Saves a lightweight recovery point mid-session: gathers the branch, recent commits, uncommitted changes and test state, then writes a timestamped docs/context/CHECKPOINT file with progress, decisions, next steps and open questions, or, near the end of a session, rewrites the Session Continuity section of docs/context/STATUS.md. Documentation only; faster and less complete than a session wrap. Use when the context window is getting large, before a risky operation such as a large refactor or dependency upgrade, when switching between major tasks, or after significant progress worth preserving. Mostly run by ab-pause-checkpoint. Not for the end of a session (ab-session-wrap) or as the user-facing pause (ab-pause-checkpoint)."
+description: "Writes a recovery point of branch, changes, decisions and next steps in the middle of a session. Use when the context window is getting full, before a risky operation, or between major tasks. Not for the user stepping away (ab-pause-checkpoint)."
 ---
 
 # Context Checkpoint

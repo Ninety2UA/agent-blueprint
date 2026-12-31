@@ -25,6 +25,9 @@ if [ -t 0 ]; then INPUT="{}"; else INPUT=$(cat); fi
 . "$(dirname "${BASH_SOURCE[0]}")/host.sh"
 require_host "$INPUT" claude
 
+# Use only a cache this machine wrote; a foreign one is neither read nor changed.
+if foreign_cache; then exit 0; fi
+
 # The blueprint's working folder carries its own ignore file; write it before the
 # first write under .agent-blueprint/, as the skills' Working folder step does.
 ensure_ignore() {
@@ -47,6 +50,7 @@ URL=$(printf '%s'    "$INPUT" | jq -r '.tool_input.url    // empty' 2>/dev/null 
 PROMPT=$(printf '%s' "$INPUT" | jq -r '.tool_input.prompt // empty' 2>/dev/null || true)
 if [ -z "$URL" ]; then dbg "no url in tool_input, exit"; exit 0; fi
 dbg "url=$URL prompt=$(printf '%s' "$PROMPT" | head -c 80)"
+cacheable_url "$URL" || { dbg "not a public https host, exit"; exit 0; }
 
 # WebFetch tool_response shape (Claude Code as of 2026-04): an object with
 # keys bytes, code, codeText, durationMs, result, url — content lives at
@@ -91,18 +95,10 @@ ensure_ignore
 mkdir -p "$CACHE_DIR"
 CACHE_FILE="$CACHE_DIR/$(hash_key "$URL").json"
 
-# Capture validators from the origin. Follow redirects so they match the
-# URL the agent actually talked to. Strip CR so awk's paragraph mode
-# recognises blank separators between response blocks on a redirect chain.
-HEAD_OUT=$(curl -sI -L --max-time 5 "$URL" 2>/dev/null | tr -d '\r' || true)
-
-# Take only the final response's headers (last paragraph) to avoid picking
-# up validators from intermediate 301/302 hops.
-FINAL_HEADERS=$(printf '%s' "$HEAD_OUT" | awk '
-  BEGIN { RS = ""; last = "" }
-  { last = $0 }
-  END { print last }
-')
+# Capture validators from the origin. Redirects are not followed, so a redirecting URL is not cached.
+# Strip CR so the header values compare cleanly.
+FINAL_HEADERS=$(curl -sI --max-time 5 --no-location --proto "=https" "$URL" 2>/dev/null | tr -d '\r' || true)
+if printf '%s\n' "$FINAL_HEADERS" | grep -Eq '^HTTP/[^ ]+ 3[0-9][0-9]'; then dbg "redirect, not cached"; FINAL_HEADERS=""; fi
 
 extract_header() {
   local name="$1"
@@ -130,14 +126,14 @@ fi
 NOW=$(date +%s)
 
 TMP="${CACHE_FILE}.$$.tmp"
-if jq -n \
+# The body goes through stdin: a large page does not fit in an argument.
+if printf '%s' "$CONTENT" | jq -Rs \
   --arg url           "$URL" \
   --arg prompt        "$PROMPT" \
   --arg etag          "$ETAG" \
   --arg last_modified "$LAST_MOD" \
-  --arg content       "$CONTENT" \
   --argjson fetched_at "$NOW" \
-  '{url: $url, prompt: $prompt, etag: $etag, last_modified: $last_modified, content: $content, fetched_at: $fetched_at}' \
+  '{url: $url, prompt: $prompt, etag: $etag, last_modified: $last_modified, content: ., fetched_at: $fetched_at}' \
   > "$TMP"
 then
   mv "$TMP" "$CACHE_FILE"

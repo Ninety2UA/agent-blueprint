@@ -1,6 +1,6 @@
 ---
 name: ab-dependency-management
-description: "Adds, upgrades and removes project dependencies deliberately: checks a new package against five gates (necessity, maintenance, size, license, security) and build-versus-install, installs a pinned version range, commits the manifest and lockfile together with the reason, upgrades by changelog and risk, and removes unused packages cleanly. Use when adding, upgrading or removing a dependency, even a single package, when resolving a version conflict, responding to a security advisory, or auditing dependencies. Not for updating the Agent Blueprint plugin itself, nor for dev tooling that does not ship with the product (linters, formatters), which you can simply install."
+description: "Adds, upgrades and removes project dependencies after checking need, maintenance, size, license and security. Use when any package is added, upgraded or removed, versions conflict, or a security advisory arrives. Not for updating Agent Blueprint itself."
 ---
 
 # Dependency Management
@@ -54,7 +54,7 @@ Install a library when:
 
 Adding a dependency is usually the user's call (many projects' instructions say so), because the team carries each addition for years. Go ahead without asking when the user's request names this dependency and no Maintenance, License or Security gate shows a red flag. A Necessity or Size flag on a dependency the user named goes in your report with the alternative, not into a stop, because the user already weighed that trade-off when naming it. Otherwise ask, with the gate results and your recommendation.
 
-**Asking the user.** Ask with your question tool if you have one, offering at most three options; otherwise ask in plain text with a numbered list. In a headless or unattended run nobody will answer: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
+**Asking the user.** Use your question tool if you have one, with at most three options; otherwise ask in plain text. In a headless or unattended run nobody answers: take the default named below, say so in your output, and log it in the run state's decisions if there is a run state.
 
 Options: add the package at the version range you recommend; build it in-house instead; add nothing. Default when nobody answers: do not add the dependency; report the recommendation with the gate results.
 
@@ -84,7 +84,7 @@ Chosen over joi (smaller bundle, TypeScript-native, zero deps).
 Evaluated: joi, yup, zod, ajv. Zod won on type inference + size.
 ```
 
-**Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`, so run state and the ignore file itself stay out of commits while plans and notes stay tracked.
+**Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`.
 
 **No-commit mode.** If the user says not to commit, `AGENT_BLUEPRINT_GIT_WRITABLE` is `0`, or `.git` is read-only, make no commits: leave changes in the working tree and add the intended message to `.agent-blueprint/run/commit-msg.md`. With `AGENT_BLUEPRINT_GIT_WRITABLE=0`, the ship runner commits after the session, so it is not for work the user wants uncommitted. Reviews use the working tree and untracked files against the merge base instead of a commit range.
 

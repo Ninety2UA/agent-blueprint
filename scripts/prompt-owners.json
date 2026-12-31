@@ -96,6 +96,18 @@
       "copies": [
         "skills/ab-ship-pipeline/scripts/host-limits.tsv"
       ]
+    },
+    {
+      "owner": "skills/ab-ship-pipeline/scripts/outgoing-commits.sh",
+      "copies": [
+        "skills/ab-pr-workflow/scripts/outgoing-commits.sh"
+      ]
+    },
+    {
+      "owner": "skills/ab-ship-pipeline/scripts/scan-secrets.sh",
+      "copies": [
+        "skills/ab-pr-workflow/scripts/scan-secrets.sh"
+      ]
     }
   ]
 }

@@ -55,4 +55,4 @@ The design gate is met when the user already approved the design, explicitly tol
 - **Bounded**: a bug fix with an obvious root cause touching under three files, a typo, or a test for existing behavior. Skip brainstorming and go straight to TDD.
 - **Architectural**: everything else, including any change touching three or more files or with more than one viable approach. Run every step below; the design may be a few sentences, but it is presented and approved.
 
-When in doubt, treat it as architectural: a two-minute design review costs less than rework. Why "too simple" is no exemption: `references/rationalizations.md`.
+When in doubt, treat it as architectural: a two-minute design review costs less than rework.

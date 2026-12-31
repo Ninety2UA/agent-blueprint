@@ -47,7 +47,7 @@ Assume the diff is broken until the code proves otherwise: plan alignment, error
 
 **The safe_auto test:** You can articulate the fix in one sentence with no "depends on" clauses, AND applying it doesn't change any of {function signature, public-API/response contract, error contract, security posture, permission model}.
 
-When the test fails, choose gated_auto. Auth, payments, and data mutations are never safe_auto. When a fix feels risky but may still pass the test (a guard, an off-by-one, dead code, a helper extraction), read `references/agents/code-reviewer-catalogs.md` § Boundary cases before choosing gated_auto by default: the wrong-side cost is symmetric.
+When the test fails, choose gated_auto. Auth, payments, and data mutations are never safe_auto. A fix that loosens a security or safety check is `present`. When a fix feels risky but may still pass the test (a guard, an off-by-one, dead code, a helper extraction), read `references/agents/code-reviewer-catalogs.md` § Boundary cases before choosing gated_auto by default: the wrong-side cost is symmetric.
 
 ## suggested_fix Discipline
 

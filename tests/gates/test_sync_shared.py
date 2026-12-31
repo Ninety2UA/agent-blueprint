@@ -36,9 +36,9 @@ def real_snippets():
 
 
 class RealOwner(unittest.TestCase):
-    def test_owner_holds_the_eight_snippets(self):
+    def test_owner_holds_the_seven_snippets(self):
         self.assertEqual(sorted(real_snippets()), sorted([
-            "**Asking the user.**", "**Bundled scripts.**", "**Helper step.**", "**Lower effort.**",
+            "**Asking the user.**", "**Bundled scripts.**", "**Helper step.**",
             "**No-commit mode.**", "**Provenance record.**", "**Tracking tasks.**", "**Working folder.**"]))
 
     def test_every_snippet_is_one_line_paragraph(self):

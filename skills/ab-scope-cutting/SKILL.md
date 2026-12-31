@@ -1,6 +1,6 @@
 ---
 name: ab-scope-cutting
-description: "Cuts a feature or plan down to the smallest useful deliverable: lists everything in scope, sorts it with MoSCoW (must, should, could, won't), checks the must-haves still make a usable, testable, shippable feature, rewrites the plan around them and tracks the rest in BACKLOG.md. Use when a feature or plan is too big for the time available, a plan has more than about 10 tasks, a spike found more complexity than expected, or the user worries about the timeline or asks to scope down, simplify or find the MVP. Not for a feature that is already minimal, or one whose complexity sits in the core, which needs a different approach rather than less scope."
+description: "Cuts a feature or plan down to the smallest useful deliverable. Use when the work is too big for the time, a plan has more than about 10 tasks, or the user asks to scope down or find the MVP."
 ---
 
 # Scope Cutting

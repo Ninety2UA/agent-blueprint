@@ -207,13 +207,13 @@ host_catalog_dirs() {
             for d in "$HOME"/.gemini/config/plugins/*/skills "$HOME"/.gemini/antigravity-cli/plugins/*/skills .agents/plugins/*/skills; do
                 _existing "$d"
             done
-            _existing "$HOME/.gemini/antigravity-cli/skills" "$HOME/.gemini/config/skills" ".agents/skills" ".agent/skills" ;;
+            _existing "$HOME/.gemini/antigravity-cli/skills" "$HOME/.gemini/config/skills" "$HOME/.agents/skills" ".agents/skills" ".agent/skills" ;;
         grok)
             for d in "$HOME"/.grok/installed-plugins/*/skills .grok/plugins/*/skills; do _existing "$d"; done
             _existing "$HOME/.agents/skills" "$HOME/.grok/skills" ".grok/skills" "$HOME/.claude/skills" ".claude/skills" ;;
         pi)
             _native_package_skill_dirs pi
-            _existing "$HOME/.pi/agent/skills" ".pi/skills" "$HOME/.agents/skills" ".agents/skills" ;;
+            _existing "${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}/skills" ".pi/skills" "$HOME/.agents/skills" ".agents/skills" ;;
         cursor-agent)
             _native_package_skill_dirs cursor-agent
             for d in "$HOME"/.cursor/plugins/local/*/skills; do _existing "$d"; done
@@ -256,7 +256,7 @@ try:
         spec = importlib.util.spec_from_file_location("pi_source", sys.argv[2])
         pi_source = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(pi_source)
-        base = home / ".pi/agent"
+        base = Path(os.environ.get("PI_CODING_AGENT_DIR") or home / ".pi/agent")
         settings = json.loads((base / "settings.json").read_text())
         for package in settings.get("packages", []):
             source = package.get("source") if isinstance(package, dict) else package

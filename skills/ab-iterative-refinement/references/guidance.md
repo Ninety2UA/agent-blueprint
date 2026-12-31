@@ -1,6 +1,6 @@
 # Loop guidance
 
-Loaded on demand from SKILL.md when choosing a configuration, checking how callers use the loop, or tempted to cut a step.
+Loaded on demand from SKILL.md when choosing a configuration, or checking how callers use the loop.
 
 ## Convergence modes
 
@@ -70,15 +70,3 @@ Loaded on demand from SKILL.md when choosing a configuration, checking how calle
 | Data migration | 5 iterations, deep convergence |
 | Payment/billing code | 10 iterations, perfect convergence |
 | Quick bug fix | 1 iteration, fast convergence (essentially a single review) |
-
-## Common Rationalizations
-
-| Rationalization | Reality |
-|---|---|
-| "One review pass is enough — I'll skip iteration" | Single passes miss the bugs that fixes introduce. The second iteration catches the regressions you just authored. |
-| "All findings are P3, let me bump to deep mode" | If P1+P2 are clean in fast mode, you've converged. Pushing deeper turns suggestions into churn without value. |
-| "I'll fix everything in one big commit between iterations" | Large fix bundles re-introduce findings other reviewers already cleared. One finding, one fix, one verification. |
-| "The reviewer is wrong, I'll override the finding" | Maybe. Document the override in the run log so the next iteration doesn't re-raise it. Silent overrides defeat convergence. |
-| "Tests fail but the fix is correct" | If the fix is correct and tests fail, the test was wrong AND that's a separate finding. Don't turn a red test green by deleting it. |
-| "Iteration 4 found new issues, let me run iteration 5" | Past 3 iterations with new findings every cycle, the underlying design is the issue. Escalate, don't loop. |
-| "I'll skip the deslop pass — those are stylistic" | AI-generated text patterns survive review (reviewers have the same blind spots). Step 0.5 is cheap and catches what graders won't flag. |

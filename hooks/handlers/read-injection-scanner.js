@@ -56,6 +56,13 @@ const INVISIBLE_UNICODE = new RegExp(
 // Unicode tag block (U+E0000-U+E007F) -- invisible instruction injection vector.
 const UNICODE_TAG_BLOCK = new RegExp('[\\u{E0000}-\\u{E007F}]', 'u');
 
+// Characters a reader does not see: zero-width and bidi controls, soft hyphen, BOM, variation
+// selectors and the Unicode tag block. The patterns run on the text without them too, because one
+// placed inside a marker hides it from the pattern.
+const UNSEEN = /[\u200B-\u200F\u2028-\u202F\u00AD\uFEFF\uFE00-\uFE0F\u{E0000}-\u{E007F}\u{E0100}-\u{E01EF}]/gu;
+// After a letter or bracket a variation selector has no use; after an emoji it is ordinary.
+const HIDDEN_SELECTOR = /[A-Za-z\[\]<>][\uFE00-\uFE0F\u{E0100}-\u{E01EF}]/u;
+
 // Files whose content is expected to discuss injection patterns.
 const EXCLUSION_PATTERNS = [
   /\/\.planning\//,
@@ -94,9 +101,10 @@ process.stdin.on('end', () => {
 
     const findings = [];
     let matchCount = 0;
+    const visible = content.replace(UNSEEN, '');
 
     for (const pattern of INJECTION_PATTERNS) {
-      if (pattern.test(content)) {
+      if (pattern.test(content) || pattern.test(visible)) {
         findings.push(pattern.source.slice(0, 60));
         matchCount++;
       }
@@ -109,6 +117,11 @@ process.stdin.on('end', () => {
 
     if (UNICODE_TAG_BLOCK.test(content)) {
       findings.push('unicode-tag-block');
+      matchCount++;
+    }
+
+    if (HIDDEN_SELECTOR.test(content)) {
+      findings.push('variation-selector');
       matchCount++;
     }
 

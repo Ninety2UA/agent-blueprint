@@ -26,11 +26,13 @@ For each reviewer, prepare focused inputs that include:
 
 Start all reviewers at once where the host allows it: they are independent, and a parallel swarm finishes in the time of its slowest reviewer. If the host caps concurrent helpers below the swarm size, start them in batches of that size. Reviewers never start helpers of their own (their prompt files say so), so a swarm needs only one level of nesting.
 
-For example, Claude Code no longer caps subagents per session (the 200-subagent total was removed in CLI 2.1.224). What applies now is a concurrency cap of 20 subagents by default (`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`, 2.1.217) and a nesting depth of 3 by default (`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`, 2.1.219). A single swarm (6-10 reviewers plus the optional validator and synthesizer) stays within the concurrency cap, and running many swarms in one session no longer accumulates against a total.
+For example, Claude Code no longer caps subagents per session (the 200-subagent total was removed in CLI 2.1.224). What applies now is a concurrency cap of 64 subagents by default, 32 on a machine with 4 GB of memory or less (`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`; 20 before 2.1.349) and a nesting depth of 3 by default (`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`, 2.1.219). A single swarm (6-10 reviewers plus the optional validator and synthesizer) stays within the concurrency cap, and running many swarms in one session no longer accumulates against a total.
 
 ## Missing or failed reviewers
 
 Before validation, check every reviewer you started against its compact return. A reviewer whose return is missing, does not parse, or lacks `reviewed: true` has not covered its focus: an empty list from a reviewer that never saw the diff is not a clean result. Any findings it did return still go to validation. Start each such reviewer once more with the same inputs. Pass the names that still fail to the synthesizer as the "not reviewed" list, with the reason each gave.
+
+A reviewer that could not write its artifact returns every field instead. Save that return at the artifact path, or pass it whole to the validator and the synthesizer.
 
 A loop that runs the swarm (ab-iterative-refinement, the ship pipeline's review stage) cannot count a round as converged while any reviewer is on that list. When one of them was selected for a protected subject (security-sentinel, data-integrity-guardian), the report also lists it under Unresolved with a human owner.
 
