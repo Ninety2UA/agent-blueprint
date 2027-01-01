@@ -3,7 +3,7 @@ name: ab-quick-fix
 description: "Makes a small, understood change test-first and commits it. Use when the change touches under three files and the approach is obvious: a known bug, a typo, a config value, a rename. Not for new public APIs or schemas (ab-brainstorming) or a bug whose cause is unknown (ab-systematic-debugging)."
 argument-hint: "[describe the change]"
 metadata:
-  version: "4.4.0"
+  version: "4.5.0"
 ---
 
 # Quick Fix — Lightweight Change Workflow
@@ -12,7 +12,7 @@ A finished quick fix is one commit on a branch that holds the change and a test 
 
 **Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`.
 
-**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-quick-fix", "version": "4.4.0", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-quick-fix.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
+**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-quick-fix", "version": "4.5.0", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-quick-fix.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
 
 ## Step 1: Qualification Check
 

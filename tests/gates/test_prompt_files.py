@@ -228,7 +228,7 @@ def edit_copy(copy, rel_path, pattern, replacement):
 
 
 class DriftGateCodexCount(unittest.TestCase):
-    def description(self, hooks=4, skills=53):
+    def description(self, hooks=4, skills=54):
         return run_drift_on_copy(lambda copy: edit_copy(
             copy, ".codex-plugin/plugin.json", r"\d+ skills and \d+ hooks",
             "%d skills and %d hooks" % (skills, hooks)))
@@ -241,12 +241,12 @@ class DriftGateCodexCount(unittest.TestCase):
         code, out = self.description(hooks=10)
         self.assertEqual(code, 1, out)
         self.assertIn(".codex-plugin/plugin.json", out)
-        self.assertIn("expected 53 skills / 4 hooks, found 53 / 10", out)
+        self.assertIn("expected 54 skills / 4 hooks, found 54 / 10", out)
 
     def test_wrong_codex_skill_count_fails(self):
-        code, out = self.description(skills=52)
+        code, out = self.description(skills=53)
         self.assertEqual(code, 1, out)
-        self.assertIn("expected 53 skills / 4 hooks, found 52 / 4", out)
+        self.assertIn("expected 54 skills / 4 hooks, found 53 / 4", out)
 
     def test_codex_counts_commands_not_groups_or_other_handler_types(self):
         def change(copy):
@@ -258,7 +258,7 @@ class DriftGateCodexCount(unittest.TestCase):
                 json.dump(data, fh)
         code, out = run_drift_on_copy(change)
         self.assertEqual(code, 1, out)
-        self.assertIn("expected 53 skills / 5 hooks, found 53 / 4", out)
+        self.assertIn("expected 54 skills / 5 hooks, found 54 / 4", out)
 
     def test_missing_codex_count_claim_fails(self):
         code, out = run_drift_on_copy(lambda copy: edit_copy(
@@ -298,17 +298,17 @@ class DriftGateHero(unittest.TestCase):
     def test_a_wrong_skill_count_in_the_hero_source_fails(self):
         hero = "site/motion/readme-hero/composition.html"
         code, out = run_drift_on_copy(lambda copy: edit_copy(copy, hero, r"\b\d+ skills that take a coding agent",
-                                                             "54 skills that take a coding agent"))
+                                                             "55 skills that take a coding agent"))
         self.assertNotEqual(code, 0, out)
-        self.assertIn(hero + ": claims 54 skills", out)
+        self.assertIn(hero + ": claims 55 skills", out)
 
 
 class DriftGateSiteSource(unittest.TestCase):
     """site/src/ and the film and loop compositions state no literal count (KTD4); the hero is checked above."""
 
     def test_a_literal_count_in_the_site_source_or_a_loop_fails(self):
-        cases = (("site/src/components/Footer.astro", "\n<p>53 skills and 30 helper prompts</p>\n", "<p>",
-                  ("53 skills", "30 helper prompts")),
+        cases = (("site/src/components/Footer.astro", "\n<p>54 skills and 30 helper prompts</p>\n", "<p>",
+                  ("54 skills", "30 helper prompts")),
                  ("site/motion/loop-review/composition.html", "\n<!-- 10 hooks -->\n", "<!--", ("10 hooks",)))
 
         def append(copy):

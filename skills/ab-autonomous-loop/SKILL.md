@@ -2,7 +2,7 @@
 name: ab-autonomous-loop
 description: "Runs a plan's tasks one after another to the end with no checkpoints, stopping on a fatal error or a hard cap. Use when a mostly sequential plan should run unattended or the user says to keep going until it is done. Not for tasks that can run in parallel (ab-orchestrate)."
 metadata:
-  version: "4.4.0"
+  version: "4.5.0"
 ---
 
 # Autonomous Loop
@@ -11,7 +11,7 @@ The run ends with every plan task ticked, verified and committed plus a final re
 
 **Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`.
 
-**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-autonomous-loop", "version": "4.4.0", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-autonomous-loop.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
+**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-autonomous-loop", "version": "4.5.0", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-autonomous-loop.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
 
 **Verify after every task, not at the end.** A chain of unverified changes is a chain of compounding bugs, and the stop signals below mean something only when each task was checked on its own.
 

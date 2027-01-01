@@ -10,12 +10,13 @@ Each unit of work should make the next one easier, not harder. The patterns set 
 
 ```
 .claude-plugin/                          # plugin.json and marketplace.json (the repo root is the plugin root)
-skills/                                  # 53 skills, each a folder with SKILL.md, references/, and optional scripts/ and assets/
+skills/                                  # 54 skills, each a folder with SKILL.md, references/, and optional scripts/ and assets/
 skills/ab-project-start/assets/          # The project scaffold: AGENTS.md, CLAUDE.md (@AGENTS.md), docs/, BACKLOG.md
 hooks/claude-code.json, codex.json       # Hook files declared by path in each host's manifest (no hooks/hooks.json: Grok would load it)
 hooks/handlers/                          # The handlers; each exits unless it detects its own host
 scripts/                                 # Gates (check-*.py, check-drift.sh), sync-shared.py, the allowlist, prompt-owners.json
 tests/gates/                             # Unit tests for the gates and the skill contracts
+tests/peer/                              # Cross-model review against the real acpx from npm, with stub CLIs
 docs/upgrade/                            # The v3-to-v4 name map and upgrade notes
 docs/learnings/, docs/plans/             # Historical records; they keep the old project name
 docs/images/                             # README and site images (not installed into projects)
@@ -46,6 +47,7 @@ Run these before you push; CI runs the same set on every pull request.
 | `python3 scripts/check-manifests.py` | Every host manifest and every skill's `metadata.version` agree with the release; interface assets resolve to files inside the repository and Codex categories use supported values |
 | `python3 scripts/sync-shared.py --check` | Snippet and shared-file copies match their owners |
 | `python3 -m unittest discover -s tests/gates` | The gate and skill-contract tests |
+| `ACPX_CONTRACT=1 python3 -m unittest tests/peer/test_contract.py` | The cross-model review's scripts against the real `acpx` and its adapters, with stubs for the coding CLIs. It fetches from npm. `.github/workflows/acpx-contract.yml` runs both ends of the range when the skill changes and every release of it once a week (`--range`) |
 | `claude plugin validate --strict .claude-plugin/plugin.json` | The plugin manifest, with Claude Code's own validator |
 
 The allowlist in `scripts/portability-allowlist.json` only shrinks: a fixed violation must leave it, and CI fails an entry added since the pull request's base.

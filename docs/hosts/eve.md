@@ -45,6 +45,7 @@ Set per role, not per session. `AB_ROSTER` picks the preset (`quality`, the defa
   - Context monitor (`eve/agent/hooks/context-monitor.ts`, no CLI hook): an observer that logs every compaction with the history size. Nothing reaches the model.
   - Ship-pipeline Stop guard (`ship-loop.sh`): the `ship_pipeline` tool, which the agent calls again after each iteration until the run stops; see Unattended runs.
   - Agent Teams gates (`teammate-idle.js`, `task-completed.js`): not ported, because Agent Teams exist only in Claude Code.
+  - Cross-model review notice (`peer-notice.js`): not ported, because the hosted agent has no other provider's CLI and reports that review as not run.
   - The scanners warn; what contains a run is the credential window, the shell's push denial and the publish tool's refusal of workflow files.
 - **Publishing.** `publish_branch` pushes the run's own branch (`ab/<feature>-<session>`) at every stage change and opens a draft pull request at the end, after a secret scan of the outgoing commits and the body. A change under `.github/workflows` or `.github/actions` needs a person on an interactive channel and is refused on an unattended run and on the demo. On an interactive channel it asks before it opens the pull request.
 - **Questions.** `ask_question` shows a checkpoint as a question in the web chat, a Slack card with buttons, an elicitation in the Linear agent session, Telegram buttons or a message to reply to, or an `input_required` state that an MCP client answers with `agent_update`. An unattended run takes each skill's documented default.
@@ -59,6 +60,7 @@ Set per role, not per session. `AB_ROSTER` picks the preset (`quality`, the defa
 - **Rulesets on private repositories.** Protect the repository's default branch with a ruleset that blocks deletion and force-push and requires a pull request before merging, and keep the GitHub App off its bypass list. GitHub enforces rulesets on a private repository only on a paid plan (Pro, Team or Enterprise). Without one, nothing on GitHub stops a token with contents write from pushing to the default branch: the agent stays off it because `publish_branch` pushes only the run's own branch and the shell's push is denied, and on Docker and Daytona the token is readable as described above.
 - **Instructions.** The agent's own instructions (`eve/agent/instructions.md`) come first; the repository's `AGENTS.md` and `docs/context/` are read from the clone like any other file.
 - **Durability.** On Vercel a session survives a sandbox that stopped at its limit: the next step resumes it with its files. Off Vercel the workflow store is Postgres (Railway) or a folder on disk, and a Daytona sandbox that stopped is started again on the next turn.
+- **Cross-model review.** The hosted agent has no other provider's CLI, so a review swarm there has no reviewer on another provider's model, and its report says so. Nothing is sent this way.
 
 ## Unattended runs
 

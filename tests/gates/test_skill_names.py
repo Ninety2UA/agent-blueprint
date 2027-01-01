@@ -15,6 +15,8 @@ NAME_MAP = os.path.join(REPO, "docs", "upgrade", "v4-skill-names.tsv")
 FRONTMATTER = re.compile(r"^---\s*\n(.*?)\n---\s*\n", re.DOTALL)
 NAME_LINE = re.compile(r"^name:\s*(\S+)\s*$", re.MULTILINE)
 
+NEW_SINCE_V4 = {"ab-cross-model-review"}   # skills that no v3 name leads to
+
 # The gate's own patterns, so the test and the gate cannot drift apart.
 _spec = importlib.util.spec_from_file_location("check_portability", os.path.join(REPO, "scripts", "check-portability.py"))
 GATE = importlib.util.module_from_spec(_spec)
@@ -69,12 +71,12 @@ class SkillNames(unittest.TestCase):
             self.assertFalse(r["v3_name"].startswith("ab-"), "%s: v3 names carry no prefix" % r["v3_name"])
             self.assertIn(r["v4_name"], on_disk, "%s -> %s: new name not on disk" % (r["v3_name"], r["v4_name"]))
 
-    def test_skills_on_disk_are_exactly_the_name_map_targets(self):
-        self.assertEqual(set(skill_dirs()), {r["v4_name"] for r in name_map()})
+    def test_skills_on_disk_are_the_name_map_targets_and_the_new_ones(self):
+        self.assertEqual(set(skill_dirs()), {r["v4_name"] for r in name_map()} | NEW_SINCE_V4)
 
     def test_no_slash_reference_to_any_old_or_new_name(self):
         rows = name_map()
-        pattern = GATE.slash_reference([r["v3_name"] for r in rows] + [r["v4_name"] for r in rows])
+        pattern = GATE.slash_reference([r["v3_name"] for r in rows] + [r["v4_name"] for r in rows] + sorted(NEW_SINCE_V4))
         hits = []
         for path in skill_markdown():
             for n, line in enumerate(read(path).splitlines(), 1):

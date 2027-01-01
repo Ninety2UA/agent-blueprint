@@ -2,7 +2,7 @@
 name: ab-executing-plans
 description: "Works through a written plan in this session in batches of three tasks, with a report and a checkpoint after each. Use when the user wants to review between batches. Not for parallel work (ab-orchestrate) or unattended runs (ab-autonomous-loop)."
 metadata:
-  version: "4.4.0"
+  version: "4.5.0"
 ---
 
 # Executing Plans
@@ -15,7 +15,7 @@ Hand off instead for team work (ab-orchestrate), runs with no reviewer (ab-auton
 
 **Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`.
 
-**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-executing-plans", "version": "4.4.0", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-executing-plans.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
+**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-executing-plans", "version": "4.5.0", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-executing-plans.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
 
 Read the plan and review it critically; raise concerns before starting (§ When to stop and ask). A skill named by its v3 name, with or without a leading slash (such as `executing-plans` or `writing-plans`), is the v4 skill in the second column of `references/v4-skill-names.tsv`.
 

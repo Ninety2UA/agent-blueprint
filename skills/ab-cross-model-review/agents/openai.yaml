@@ -1,0 +1,3 @@
+interface:
+  display_name: "Cross-Model Review"
+  short_description: "Get findings from another provider's model"

@@ -76,6 +76,7 @@ In the project folder, run `git rev-parse --is-inside-work-tree`. Only when that
 ✓ STATUS.md — [current state]
 ✓ README.md — [created / updated / unchanged]
 ✓ Git — [initialized / already existed]
+✓ Cross-model review — [the line `check` of the ab-cross-model-review skill gives]
 Gaps: [anything still "not yet known"]
 ```
 

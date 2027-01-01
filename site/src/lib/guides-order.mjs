@@ -16,6 +16,7 @@ import { sectionOrder } from './section-order.mjs';
 export const GUIDES = [
   { slug: 'unattended-runs', label: 'Unattended runs' },
   { slug: 'team-work-and-swarms', label: 'Team work and swarms' },
+  { slug: 'cross-model-review', label: 'Cross-model review' },
   { slug: 'model-and-effort', label: 'Model and effort' },
   { slug: 'knowledge-compounding', label: 'Knowledge compounding' },
   { slug: 'session-continuity', label: 'Session continuity' },

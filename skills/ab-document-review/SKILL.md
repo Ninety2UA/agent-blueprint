@@ -89,6 +89,10 @@ Focus exclusively on whether anything is missing.
 | 1 | [what's missing] | [impact of omission] | Must-have/Nice-to-have |
 ```
 
+### Another model's reading (only when asked)
+
+When the user asks for another model or CLI to read the document as well, run the ab-cross-model-review skill with `--document <path> --asked`: show its notice and send before Pass 1, collect after Pass 3. Check each of its findings against the document and the repository. Put what holds into the table of the pass it belongs to, marked with the reviewer's name, and its line under the Overall Assessment, also when it did not run. The three passes stand on their own, so without such a request leave it out.
+
 ### Final Summary
 
 After all three passes, present a consolidated review:

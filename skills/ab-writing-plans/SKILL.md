@@ -2,7 +2,7 @@
 name: ab-writing-plans
 description: "Turns an approved design or clear spec into an implementation plan of small, checkable tasks. Use when a design needs breaking into steps or the user asks for a plan. Not for work with no design yet (ab-brainstorming) or enriching a plan (ab-deepen-plan)."
 metadata:
-  version: "4.4.0"
+  version: "4.5.0"
 ---
 
 # Writing Plans
@@ -13,7 +13,7 @@ A plan records decisions, not a transcript of the code. For each task it names t
 
 **Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`.
 
-**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-writing-plans", "version": "4.4.0", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-writing-plans.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
+**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-writing-plans", "version": "4.5.0", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-writing-plans.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
 
 Work in a dedicated worktree where the project uses them, and save the plan to `docs/plans/YYYY-MM-DD-<feature-name>.md`.
 

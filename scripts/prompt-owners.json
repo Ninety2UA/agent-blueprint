@@ -106,7 +106,8 @@
     {
       "owner": "skills/ab-ship-pipeline/scripts/scan-secrets.sh",
       "copies": [
-        "skills/ab-pr-workflow/scripts/scan-secrets.sh"
+        "skills/ab-pr-workflow/scripts/scan-secrets.sh",
+        "skills/ab-cross-model-review/scripts/scan-secrets.sh"
       ]
     }
   ]

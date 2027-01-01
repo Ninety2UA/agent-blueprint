@@ -296,6 +296,17 @@ HELPERS=$(host_max_helpers "$RUN_HOST"); [ "$HELPERS" = "-" ] && HELPERS="no doc
 info "Helpers per wave: $HELPERS · iteration timeout: ${TIMEOUT}s · max iterations: $MAX"
 host_preflight "$RUN_HOST" "$REPO" || exit 1
 
+# The review step also gives the change to another provider's model. Its own notice goes into the log
+# of an iteration, so the run says at its start who that is.
+cross_model_line() {
+    local peer="$SCRIPT_DIR/../../ab-cross-model-review/scripts/peer.py"
+    [ -f "$peer" ] && command -v python3 >/dev/null 2>&1 || return 0
+    AGENT_BLUEPRINT_HOST="$RUN_HOST" python3 "$peer" check 2>/dev/null \
+        | python3 -I -c 'import json, sys; a = json.load(sys.stdin); print(a["line"] + (" AGENT_BLUEPRINT_PEER=off switches it off for a run." if a.get("next") else ""))' 2>/dev/null
+}
+line=$(cross_model_line) || true
+[ -z "$line" ] || info "$line"
+
 command -v gh >/dev/null 2>&1 || { error "gh is not installed; the runner opens the pull request with it"; exit 1; }
 if gh auth status >/dev/null 2>&1; then
     info "gh: authenticated"
@@ -526,7 +537,7 @@ read_state() {
     [ -f "$STATE_FILE" ] || { echo "error=missing"; return 0; }
     [ -L "$STATE_FILE" ] && { echo "error=symlink"; return 0; }
     if command -v python3 >/dev/null 2>&1; then
-        python3 - "$STATE_FILE" <<'PY'
+        python3 -I - "$STATE_FILE" <<'PY'
 import json, re, sys
 try:
     d = json.load(open(sys.argv[1], encoding="utf-8"))
@@ -820,6 +831,7 @@ fi
 probe_git_writable
 export AGENT_BLUEPRINT_RUNNER=1
 export AGENT_BLUEPRINT_GIT_WRITABLE="$GIT_WRITABLE"
+export AGENT_BLUEPRINT_HOST="$RUN_HOST"
 
 # ─── The loop ─────────────────────────────────────────────────
 ITER="$REC_iteration"

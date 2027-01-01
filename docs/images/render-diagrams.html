@@ -1386,7 +1386,7 @@
     </div>
   </div>
   <div class="sm-phase sm-quality">
-    <div class="sm-header">Quality <span class="sm-count">9</span></div>
+    <div class="sm-header">Quality <span class="sm-count">10</span></div>
     <div class="sm-skills">
       <div class="sm-skill">ab-systematic-debugging</div>
       <div class="sm-skill">ab-verification-before-completion</div>
@@ -1396,6 +1396,7 @@
       <div class="sm-skill">ab-iterative-refinement</div>
       <div class="sm-skill">ab-add-tests</div>
       <div class="sm-skill">ab-browser-testing</div>
+      <div class="sm-skill">ab-cross-model-review</div>
       <div class="sm-skill">ab-document-review</div>
     </div>
   </div>
@@ -1460,7 +1461,7 @@
       <div class="ps-section-label" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border:none;">Agent Blueprint<br><span style="font-weight:500;font-size:11px;opacity:0.85">Installed per tool, outside your project</span></div>
       <div class="ps-children">
         <div class="ps-child">
-          <div class="ps-child-name">53 skills</div>
+          <div class="ps-child-name">54 skills</div>
           <div class="ps-child-desc">ab-build-pipeline · ab-ship-pipeline · ab-brainstorming · ab-review-swarm …</div>
         </div>
         <div class="ps-child">
@@ -1468,7 +1469,7 @@
           <div class="ps-child-desc">Inside the skills that use them</div>
         </div>
         <div class="ps-child">
-          <div class="ps-child-name">9 hooks</div>
+          <div class="ps-child-name">10 hooks</div>
           <div class="ps-child-desc">Optional · Claude Code (Codex: 4)</div>
         </div>
       </div>
@@ -1785,12 +1786,14 @@
     <div class="sw-agent sw-agent-conditional">Architecture Strategist</div>
     <div class="sw-agent sw-agent-conditional">Data Integrity</div>
     <div class="sw-agent sw-agent-conditional">Schema Drift</div>
+    <div class="sw-conditional-label">when another provider's CLI is signed in</div>
+    <div class="sw-agent sw-agent-conditional">Cross-Model Reviewer</div>
   </div>
 
   <div class="sw-flow-arrow">↓</div>
 
   <div class="sw-synthesizer">
-    <div class="sw-output-label">re-checks each finding (above 5 findings)</div>
+    <div class="sw-output-label">re-checks each finding (above 5, or any from another provider)</div>
     <div class="sw-validator-card">Findings Validator</div>
   </div>
 
@@ -2004,7 +2007,7 @@
           <div class="cg-file">scripts/check-drift.sh</div>
         </div>
       </div>
-      <div class="cg-desc">Counts <b>derived from the tree</b> (53 skills · 30 helper prompts · 9 hooks) checked against every manifest, doc, installer, the <b>website</b> and the promo source, plus <b>one version</b> everywhere.</div>
+      <div class="cg-desc">Counts <b>derived from the tree</b> (54 skills · 30 helper prompts · 10 hooks) checked against every manifest, doc, installer, the <b>website</b> and the promo source, plus <b>one version</b> everywhere.</div>
     </div>
     <div class="cg-card cg-b">
       <div class="cg-head">

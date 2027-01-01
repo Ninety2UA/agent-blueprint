@@ -3,7 +3,7 @@ name: ab-session-wrap
 description: "Closes a work session: updates status, learnings, goals and backlog from git history and commits the docs. Use when the user is wrapping up or ending the session. Not for a break in the middle (ab-pause-checkpoint)."
 argument-hint: "[optional: focus area]"
 metadata:
-  version: "4.4.0"
+  version: "4.5.0"
 ---
 
 # Session Wrap-Up
@@ -12,7 +12,7 @@ Summarize what was done, record what was learned, and update every project docum
 
 **Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`.
 
-**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-session-wrap", "version": "4.4.0", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-session-wrap.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
+**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-session-wrap", "version": "4.5.0", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-session-wrap.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
 
 **Documentation only.** Apart from the working files above, change no source code, tests, configs or infrastructure, since a wrap that edits code ships an unreviewed change; a needed code change goes into BACKLOG.md. Git history and the file system are the ground truth: record only work you can find there. The remaining constraints are in `references/step-checklists.md` § Constraints.
 

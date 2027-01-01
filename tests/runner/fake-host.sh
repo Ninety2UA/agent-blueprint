@@ -58,7 +58,7 @@ LOG="${AGENT_BLUEPRINT_FAKE_LOG:-/dev/null}"
 
 mkdir -p "$RUN_DIR"
 {
-    echo "--- call $(date -u +%H:%M:%S) RUNNER=${AGENT_BLUEPRINT_RUNNER:-unset} GIT_WRITABLE=${AGENT_BLUEPRINT_GIT_WRITABLE:-unset}"
+    echo "--- call $(date -u +%H:%M:%S) RUNNER=${AGENT_BLUEPRINT_RUNNER:-unset} GIT_WRITABLE=${AGENT_BLUEPRINT_GIT_WRITABLE:-unset} HOST=${AGENT_BLUEPRINT_HOST:-unset}"
     printf '%s\n' "$PROMPT"
 } >> "$LOG"
 

@@ -69,6 +69,7 @@ const items = panels.map((p) => ({
         <CopyButton class="btn btn-ghost" label="Copy a prompt for your coding agent" display="Copy prompt for your agent" from="agent-prompt" />
       </div>
       <p class="hero-prompt" id="agent-prompt" hidden data-pagefind-ignore>{AGENT_PROMPT}</p>
+      <p class="hero-also">Reviews also go to a second AI provider when its coding CLI is installed and signed in (in Codex, a review swarm waits until you have allowed it). Ask for "ab-cross-model-review off" to stop that. <a href="/guides/cross-model-review/">What is sent</a></p>
       {hostedEnabled() && <p class="hero-also">Or run it as a <a href={HOSTED_PATH}>hosted agent</a> on your own Vercel account, Railway or server.</p>}
     </div>
     <figure class="hero-fig" data-hero>

@@ -205,7 +205,7 @@ If P1 or P2 findings exist:
 for iteration in 1..3:
     Start fix workers (the ab-resolve-in-parallel skill for independent findings)
     Re-run tests + build to verify fixes
-    Run the ab-review-swarm skill again
+    Run the ab-review-swarm skill again, without its cross-model reviewer
     if P1 == 0: break
 ```
 

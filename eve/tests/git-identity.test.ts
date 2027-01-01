@@ -9,6 +9,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { Readable } from "node:stream";
 import { after, describe, test } from "node:test";
 import type { SandboxCommandResult, SandboxRunOptions } from "eve/sandbox";
@@ -26,7 +27,7 @@ registerHooks({
   },
 });
 const { GIT_IDENTITY, IDENTITY_MARK, ensureGitIdentity, identityEnv, readIdentityOwner } = await import("../agent/lib/git-identity.ts");
-const { withIdentity } = await import("../agent/tools/bash.ts");
+const { shellContext } = await import("../agent/tools/bash.ts");
 const { bash } = await import("eve/tools/bash");
 type IdentityOwner = Awaited<ReturnType<typeof readIdentityOwner>>;
 
@@ -97,7 +98,7 @@ function store(initial: IdentityOwner = null) {
 async function runBash(root: string, command: string, owners: ReturnType<typeof store>, calls: Calls = { runs: [], spawns: [] }) {
   const box = sandbox(root, calls);
   const ctx = { getSandbox: async () => box, abortSignal: new AbortController().signal } as unknown as ToolContext;
-  const result = await bash.execute({ command }, await withIdentity(ctx, owners));
+  const result = await bash.execute({ command }, await shellContext(ctx, owners));
   return result as { status: string; exitCode: number; stdout: string; stderr: string };
 }
 
@@ -153,6 +154,18 @@ describe("the clone's git identity", () => {
     execFileSync("git", ["config", "--local", "user.email", "ada@example.com"], { cwd: deployer, env });
     assert.equal(await readIdentityOwner(sandbox(deployer)), "deployer");
     assert.equal(await readIdentityOwner(sandbox(repository())), null);
+  });
+});
+
+describe("the cross-model review in the hosted agent", () => {
+  test("it reports itself as not run, also when a person asks for it", async () => {
+    const root = repository();
+    const script = fileURLToPath(new URL("../../skills/ab-cross-model-review/scripts/peer.py", import.meta.url));
+    for (const asked of ["", " --asked"]) {
+      const result = await runBash(root, `python3 '${script}' prepare --run-id x --uncommitted${asked}`, store());
+      assert.equal(result.exitCode, 0, result.stderr);
+      assert.match(JSON.parse(result.stdout).line, /^Cross-model review: not run \(the hosted agent /);
+    }
   });
 });
 

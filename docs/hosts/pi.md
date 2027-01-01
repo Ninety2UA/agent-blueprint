@@ -38,6 +38,7 @@ Set up a project: `/skill:ab-project-start` in a session. The README's [Set up y
 - Questions: `ask_user` from `pi-ask-user`; otherwise a plain-text numbered list, and the documented default in a headless run.
 - Task tracking: the plan file's checkboxes; Pi has no todo tool in core.
 - Instructions: Pi loads `AGENTS.md` (or `AGENTS.override.md`, which replaces it) from the agent directory, the cwd and its parents, regardless of project trust; `CLAUDE.md` is listed after `AGENTS.md`, and whether both load from one directory is not verified.
+- Cross-model review: the session's provider is recognized when Pi's last reply came straight from Anthropic, OpenAI, Google or xAI. Through any other service, such as OpenRouter, set `"crossModelReview": {"hostProvider": "anthropic"}` (or `openai`, `google`, `xai`) in `~/.agent-blueprint/config.json` once; until then a swarm's reviewer on another provider's model is not run.
 
 ## Unattended runs
 
@@ -51,7 +52,7 @@ Posture: `pi -p --approve`. `-p` prints the final assistant text and exits non-z
 
 ## Privacy
 
-Nothing beyond the host's own terms is known.
+Nothing beyond the host's own terms is known. A review swarm also gives the change to one reviewer on another provider's model, on your own login there, unless you switch that off ([Cross-model review](../../README.md#cross-model-review-ab-cross-model-review)).
 
 ## Paths to avoid
 

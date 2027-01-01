@@ -40,6 +40,7 @@ Set up a project: `/ab-project-start` in a session. The README's [Set up your pr
 - One-shot limits: at most 2 helpers, `skill_manage` off, and dangerous commands denied by `approvals.single_query_mode: deny`.
 - Text rules: Hermes drops a whole context file that contains an HTML comment, and quarantines a skill or blocks a context file whose text reads as prompt injection (phrases that set aside earlier instructions or hide things from the user, `curl` piped into a shell, reads of secret files). The portability gate keeps the blueprint's files clear of both.
 - Instructions: only one project file loads, first match wins: `.hermes.md` or `HERMES.md`, then `AGENTS.override.md`, then `AGENTS.md`, then `CLAUDE.md`, then `.cursorrules`; the file is truncated at `context_file_max_chars`.
+- Cross-model review: Hermes offers models of several providers and the script cannot tell which one the session runs on, so a swarm's reviewer on another provider's model is not run until you set `"crossModelReview": {"hostProvider": "anthropic"}` in `~/.agent-blueprint/config.json` (`openai`, `anthropic`, `google` or `xai`, whichever your sessions use). A reviewer you name in the conversation runs without it.
 
 ## Unattended runs
 
@@ -53,7 +54,7 @@ Posture: `hermes -z "<prompt>"`, the one-shot mode that prints only the final te
 
 ## Privacy
 
-Nothing beyond the host's own terms is known. Hermes is self-hosted, so where its data goes depends on the model provider you configure.
+Nothing beyond the host's own terms is known. Once `hostProvider` is set, a review swarm also gives the change to one reviewer on another provider's model, on your own login there, unless you switch that off ([Cross-model review](../../README.md#cross-model-review-ab-cross-model-review)). Hermes is self-hosted, so where its data goes depends on the model provider you configure.
 
 ## Paths to avoid
 

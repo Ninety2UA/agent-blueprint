@@ -199,7 +199,7 @@ t01_done_publishes() {
     assert_file "$(run_log 1)" && assert_file "$(run_log 2)"
     assert_no_file .agent-blueprint/run/logs
     assert_no_file "$(record_file)"
-    grep -q "RUNNER=1 GIT_WRITABLE=1" "$FAKE_LOG" || fail "the runner's variables did not reach the host"
+    grep -q "RUNNER=1 GIT_WRITABLE=1 HOST=fake" "$FAKE_LOG" || fail "the runner's variables did not reach the host"
     grep -q "add a fake feature" "$FAKE_LOG" || fail "the prompt does not name the feature"
     grep -q "state.json" "$FAKE_LOG" || fail "the prompt does not name the state file"
 }
@@ -540,6 +540,24 @@ t35_dry_run_masks_credentials_and_names_the_pr_repository() {
     git remote set-url origin "$REMOTE"
     run_runner --host fake "feature" --dry-run
     assert_not_out "pull requests in"
+}
+
+t93_the_start_says_who_else_reads_the_change() {
+    local tool
+    new_repo t93
+    mkdir -p "$D/stubs"
+    for tool in codex npx jq node; do printf '#!/bin/sh\necho 24.1.0\n' > "$D/stubs/$tool"; chmod 755 "$D/stubs/$tool"; done
+    export PATH="$D/stubs:$PATH" CLAUDECODE=1
+    unset CODEX_SANDBOX CODEX_SANDBOX_NETWORK_DISABLED CODEX_SESSION_ID CODEX_THREAD_ID CODEX_CI
+    run_runner --host fake "feature" --dry-run
+    assert_rc 0 && assert_out "the next review also goes to OpenAI through your own Codex login. AGENT_BLUEPRINT_PEER=off switches it off for a run."
+    echo 'open("loaded", "w")' > json.py   # a module of the project's own is none of the runner's
+    git add json.py && git commit -q -m "a module"
+    run_runner --host fake "feature" --dry-run
+    assert_rc 0 && assert_out "the next review also goes to OpenAI"
+    [ ! -e loaded ] || fail "the runner loaded the project's json.py"
+    AGENT_BLUEPRINT_PEER=off run_runner --host fake "feature" --dry-run
+    assert_rc 0 && assert_out "Cross-model review: switched off for this session." && assert_not_out "through your own"
 }
 
 t36_every_scan_pattern_is_caught_and_masked() {
@@ -1955,7 +1973,8 @@ t86_a_file_included_for_the_push_url_alone_is_fingerprinted
 t87_a_helper_remote_a_file_included_for_the_push_url_defines_does_not_take_the_push
 t88_a_scan_with_relative_git_paths_reads_the_whole_repository
 t89_a_key_a_merge_adds_to_a_binary_file_named_with_a_space_is_caught t90_the_push_publishes_no_tag
-t91_a_push_target_already_the_base_of_a_rule_is_listed_from_itself t92_the_push_takes_no_part_in_submodules"
+t91_a_push_target_already_the_base_of_a_rule_is_listed_from_itself t92_the_push_takes_no_part_in_submodules
+t93_the_start_says_who_else_reads_the_change"
 
 SELECTED="${*:-$ALL}"
 PASSED=0 FAILED=0

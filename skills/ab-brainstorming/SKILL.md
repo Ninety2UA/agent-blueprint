@@ -2,7 +2,7 @@
 name: ab-brainstorming
 description: "Turns an idea into an approved design, honoring prior design approval, authorization to implement a seen design, or an explicit design waiver. Use when work involves design decisions, several viable approaches or three or more files, including when the user jumps straight to code on such work. Not for a change under three files with one obvious approach and no new public API or schema (ab-quick-fix)."
 metadata:
-  version: "4.4.0"
+  version: "4.5.0"
 ---
 
 # Brainstorming Ideas Into Designs
@@ -13,7 +13,7 @@ The outcome is a design the user approved, saved as `docs/plans/YYYY-MM-DD-<topi
 
 **Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`.
 
-**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-brainstorming", "version": "4.4.0", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-brainstorming.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
+**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-brainstorming", "version": "4.5.0", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-brainstorming.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
 
 ## Size the ceremony
 

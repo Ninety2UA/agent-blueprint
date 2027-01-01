@@ -3,7 +3,7 @@ name: ab-systematic-debugging
 description: "Finds a bug's root cause before any fix. Use when there is a bug, error, crash, failing or flaky test, regression or unexpected behavior, even when the user wants to jump straight to a fix. Not for new features (ab-brainstorming)."
 argument-hint: "[describe the issue]"
 metadata:
-  version: "4.4.0"
+  version: "4.5.0"
 ---
 
 # Systematic Debugging
@@ -12,7 +12,7 @@ A finished run names the root cause with evidence, fixes it at the source, and a
 
 **Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`.
 
-**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-systematic-debugging", "version": "4.4.0", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-systematic-debugging.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
+**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-systematic-debugging", "version": "4.5.0", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-systematic-debugging.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
 
 ## The Iron Law
 

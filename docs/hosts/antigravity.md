@@ -40,6 +40,7 @@ Set up a project: `/ab-project-start` in a session. The README's [Set up your pr
 - Task tracking: the plan file's checkboxes; `/tasks` is a user command, and a model-callable todo tool is not verified.
 - Instructions: Antigravity reads `GEMINI.md` and `AGENTS.md` at the workspace root; per a third-party report `GEMINI.md` wins on conflict and `CLAUDE.md` is not read.
 - Paths inside a skill: per a third-party report a relative path written in a SKILL.md does not resolve on its own, which is why every skill locates its scripts from its own folder; a spike on 1.2.12 confirmed a skill reads its own `references/` file headlessly.
+- Cross-model review: Antigravity offers models of several providers and the script cannot tell which one the session runs on, so a swarm's reviewer on another provider's model is not run until you set `"crossModelReview": {"hostProvider": "google"}` in `~/.agent-blueprint/config.json` (`openai`, `anthropic`, `google` or `xai`, whichever your sessions use). A reviewer you name in the conversation runs without it.
 
 ## Unattended runs
 
@@ -53,7 +54,7 @@ Posture: `agy -p --output-format json --dangerously-skip-permissions`. That flag
 
 ## Privacy
 
-Nothing beyond the host's own terms is known.
+Nothing beyond the host's own terms is known. Once `hostProvider` is set, a review swarm also gives the change to one reviewer on another provider's model, on your own login there, unless you switch that off ([Cross-model review](../../README.md#cross-model-review-ab-cross-model-review)).
 
 ## Paths to avoid
 

@@ -2,7 +2,7 @@
 name: ab-test-driven-development
 description: "Drives new code from a failing test: red, green, refactor. Only code the model wrote in this task before its test is discarded, unless the user says to keep it. Use when implementing a feature, fixing a bug or changing behavior, before any implementation code. Not for backfilling tests (ab-add-tests)."
 metadata:
-  version: "4.4.0"
+  version: "4.5.0"
 ---
 
 # Test-Driven Development (TDD)
@@ -13,7 +13,7 @@ Write the test first. Watch it fail. Write minimal code to pass. The skill is do
 
 **Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`.
 
-**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-test-driven-development", "version": "4.4.0", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-test-driven-development.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
+**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-test-driven-development", "version": "4.5.0", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-test-driven-development.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
 
 ## When to Use
 

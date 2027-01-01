@@ -3,7 +3,7 @@ name: ab-build-pipeline
 description: "Runs a feature from discussion to verified code in eight stages, with the user approving each. Use when building a non-trivial feature with oversight between steps. Not for hands-off runs (ab-ship-pipeline) or a change under three files (ab-quick-fix)."
 argument-hint: "<feature description> [--quick] [--iterate N] [--deploy] [--team]"
 metadata:
-  version: "4.4.0"
+  version: "4.5.0"
 ---
 
 # Build Pipeline — Full-Cycle Development
@@ -12,7 +12,7 @@ This skill runs a feature from requirements to verified code one stage at a time
 
 **Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`.
 
-**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-build-pipeline", "version": "4.4.0", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-build-pipeline.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
+**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-build-pipeline", "version": "4.5.0", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-build-pipeline.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
 
 Not for a refactor with no behavior change (ab-iterative-refinement), a plan only (ab-writing-plans), or research first (ab-deep-research, ab-spike-exploration).
 

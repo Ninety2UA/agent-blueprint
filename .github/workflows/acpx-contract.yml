@@ -1,0 +1,91 @@
+name: acpx contract
+
+# The cross-model review starts other CLIs through acpx, which npx fetches from a range of releases.
+# This runs the real acpx against a stub agent: both ends of the range when the skill changes, every
+# release of it once a week, and the newest release when it is above the range. The product stays on
+# its range until someone raises ACPX_MAX_VERSION in acpx-transport.sh.
+
+on:
+  pull_request:
+    paths:
+      - "skills/ab-cross-model-review/**"
+      - "tests/peer/**"
+      - ".github/workflows/acpx-contract.yml"
+  schedule:
+    - cron: "23 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  TRANSPORT: skills/ab-cross-model-review/scripts/acpx-transport.sh
+
+jobs:
+  ends:
+    name: acpx at the ${{ matrix.end }} end of the range
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { end: MIN, node: "22" }
+          - { end: MAX, node: "24" }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Contract test
+        env:
+          ACPX_CONTRACT: "1"
+          END: ${{ matrix.end }}
+        run: |
+          ACPX_VERSION=$(sed -n "s/^ACPX_${END}_VERSION=\"\(.*\)\"$/\1/p" "$TRANSPORT")
+          export ACPX_VERSION
+          python3 -m unittest -v tests/peer/test_contract.py
+
+  range:
+    name: Every release of the range
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Contract test over the range
+        run: python3 tests/peer/test_contract.py --range
+
+  newest:
+    name: The newest release, when it is above the range
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Contract test on the newest release
+        env:
+          ACPX_CONTRACT: "1"
+        run: |
+          highest=$(sed -n 's/^ACPX_MAX_VERSION="\(.*\)"$/\1/p' "$TRANSPORT")
+          ACPX_VERSION=$(npm view acpx version)
+          export ACPX_VERSION
+          if [ "$(printf '%s\n' "$highest" "$ACPX_VERSION" | sort -V | tail -1)" = "$highest" ]; then
+            echo "acpx $ACPX_VERSION is in the range (up to $highest)." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "acpx $ACPX_VERSION is above the range (up to $highest). If this passes, raise ACPX_MAX_VERSION." >> "$GITHUB_STEP_SUMMARY"
+          python3 -m unittest -v tests/peer/test_contract.py

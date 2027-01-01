@@ -33,12 +33,13 @@ Set both in the session: `/model` and `/effort` in the TUI, or `--model` and `--
 
 Nothing is missing; Claude Code is the reference host.
 
-- Hooks: all nine handlers in `hooks/claude-code.json` run: the session-start pointer to `docs/context/STATUS.md`, the injection scanner on writes, the commit-message check, the ship-pipeline Stop guard and the Agent Teams gates (`TaskCompleted`, `TeammateIdle`, active only while `.agent-blueprint/team/active.md` says so), plus the read-injection scanner and the fetch cache. A tool hook that fires inside a helper carries the helper's `agent_id` and `agent_type` (hooks reference, checked 2026-11-22 against 2.1.330).
+- Hooks: all ten handlers in `hooks/claude-code.json` run: the session-start pointer to `docs/context/STATUS.md`, the injection scanner on writes, the commit-message check, the ship-pipeline Stop guard and the Agent Teams gates (`TaskCompleted`, `TeammateIdle`, active only while `.agent-blueprint/team/active.md` says so), plus the read-injection scanner, the fetch cache and the notice of a cross-model review. A tool hook that fires inside a helper carries the helper's `agent_id` and `agent_type` (hooks reference, checked 2026-11-22 against 2.1.330).
 - Helpers: the Agent tool. A Helper step runs as a subagent with the prompt file's path.
 - Team work: up to 64 helpers per wave (32 on a machine with 4 GB of memory or less; 20 before 2.1.349), default 4, each in its own worktree (`host-limits.tsv`). Agent Teams is an optional extra: it applies only with `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` in an interactive session, never under `claude -p`.
 - Questions: the blocking question tool (`AskUserQuestion`); a headless run takes the documented default.
 - Task tracking: the plan file's checkboxes; Claude Code's task list may mirror them.
 - Instructions: Claude Code reads `AGENTS.md` only when no `CLAUDE.md` exists in the directory or above it, so the scaffold's `CLAUDE.md` holds the single line `@AGENTS.md`, and Claude Code reads the content once.
+- Cross-model review: the session's provider is recognized, so a review swarm takes Codex, then Antigravity, then Grok Build, whichever is ready first, as its reviewer on another provider's model. The `peer-notice` hook shows you the line that names the provider before the change is sent; seen in a terminal session and in `claude -p` on 2.1.358 (2027-01-01). With Claude Code's own sandbox for commands switched on, the change is prepared inside it and the one command that sends it runs outside. Auto mode allowed that in our run on Linux; in manual mode Claude Code asks you.
 
 ## Unattended runs
 
@@ -52,7 +53,7 @@ Posture: `claude -p --permission-mode auto --output-format json`. It approves sa
 
 ## Privacy
 
-Nothing beyond the host's own terms is known.
+Nothing beyond the host's own terms is known. A review swarm also gives the change to one reviewer on another provider's model, on your own login there, unless you switch that off ([Cross-model review](../../README.md#cross-model-review-ab-cross-model-review)).
 
 ## Paths to avoid
 

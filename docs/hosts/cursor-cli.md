@@ -52,6 +52,7 @@ Set up a project: `/ab-project-start` in a session. The README's [Set up your pr
 - Binary: Grok Build installs `~/.grok/bin/agent`, which can shadow Cursor's `agent` on the PATH; the blueprint and the runner always call `cursor-agent`.
 - Catalog cap: Cursor hands the model a list of about 210 skill names and says how many more it left out (128 of 339 on the build machine, which also holds the skills of other tools, since the CLI reads `~/.claude/skills` and `~/.codex/skills` too; the app's "Include third-party Plugins, Skills, and other configs" setting does not reach the CLI). Where every `ab-` skill falls past the cap, the model cannot choose one on its own, but naming it (`/ab-pr-workflow`) still loads it. With only the blueprint installed every cell that applies passes, manual-only included: `ab-plugin-update` is absent from the list while `ab-pr-workflow` and `ab-project-start` are in it (verified 2026-10-07 on the release commit in a clean profile; `tests/smoke/README.md` § A clean profile for a capped catalog). A machine with both the Claude Code plugin and a 4.0 shared copy in `~/.agents/skills` shows Cursor every skill twice; the installer writes no shared copy, and a run without `--only` removes the one 4.0 recorded.
 - Instructions: the CLI reads both `AGENTS.md` and `CLAUDE.md` at the project root, which is why the scaffold's `CLAUDE.md` is the single line `@AGENTS.md` rather than a copy.
+- Cross-model review: Cursor CLI offers models of several providers and the script cannot tell which one the session runs on, so a swarm's reviewer on another provider's model is not run until you set `"crossModelReview": {"hostProvider": "anthropic"}` in `~/.agent-blueprint/config.json` (`openai`, `anthropic`, `google` or `xai`, whichever your sessions use). A reviewer you name in the conversation runs without it.
 
 ## Unattended runs
 
@@ -65,7 +66,7 @@ Posture: `cursor-agent -p --force --sandbox enabled --trust --output-format json
 
 ## Privacy
 
-Nothing beyond the host's own terms is known.
+Nothing beyond the host's own terms is known. Once `hostProvider` is set, a review swarm also gives the change to one reviewer on another provider's model, on your own login there, unless you switch that off ([Cross-model review](../../README.md#cross-model-review-ab-cross-model-review)).
 
 ## Paths to avoid
 

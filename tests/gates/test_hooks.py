@@ -3,15 +3,18 @@
 Runs the handlers with Claude Code, Codex and Cursor-shaped inputs against
 scratch projects, and checks the two hook files' shapes.
 """
+import fnmatch
 import glob
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
 import time
 import unittest
 
+from cross_model_harness import SKILL, load_peer
 from gate_helpers import REPO, read, write
 
 HANDLERS = os.path.join(REPO, "hooks", "handlers")
@@ -278,6 +281,35 @@ class HookActionTrace(unittest.TestCase):
                                  (traced.returncode, traced.stdout, traced.stderr))
                 self.assertEqual(sorted(os.listdir(self.dir)), [".agent-blueprint"])
                 self.assertEqual(os.listdir(os.path.join(self.dir, ".agent-blueprint")), ["config.json"])
+
+
+class PeerNotice(unittest.TestCase):
+    """The line that names who gets the code is shown to the user, whatever the model does with it."""
+
+    def shown(self, answer, payload=CLAUDE_PAYLOAD, tool="Bash"):
+        out = json.dumps(answer) if isinstance(answer, dict) else answer
+        done = run_hook("peer-notice.js", dict(payload, tool_name=tool, tool_input={"command": "x"},
+                                               tool_response={"stdout": "first\n" + out + "\n", "stderr": ""}), REPO)
+        self.assertEqual((done.returncode, done.stderr), (0, ""))
+        return json.loads(done.stdout)["systemMessage"] if done.stdout else None
+
+    def test_the_notice_of_a_prepared_review_is_shown(self):
+        notice = load_peer().notice("codex", "gpt-6.3-astra", "high", "the change to 2 files", True, True)
+        ready = {"status": "ready", "job": "codex-0123456789ab", "notice": notice}
+        self.assertEqual(self.shown(ready), notice)
+        for other in (dict(ready, status="running"), dict(ready, notice="Something else."), dict(ready, notice=notice + "\x1b[2J"),
+                      dict(ready, notice=["x"]), '{"notice": not json', ""):
+            self.assertIsNone(self.shown(other), other)
+        self.assertIsNone(self.shown(ready, payload=CODEX_PAYLOAD))
+        self.assertIsNone(self.shown(ready, payload=CURSOR_PAYLOAD))
+        self.assertIsNone(self.shown(ready, tool="Read"))
+
+    def test_the_hook_runs_for_the_command_the_skill_names(self):
+        groups = json.loads(read(os.path.join(REPO, "hooks", "claude-code.json")))["hooks"]["PostToolUse"]
+        hook = next(h for g in groups if g["matcher"] == "Bash" for h in g["hooks"] if h["args"][0].endswith("/peer-notice.js"))
+        rule = re.fullmatch(r"Bash\((.*)\)", hook["if"]).group(1)
+        command = re.search(r"`(python3 scripts/peer\.py prepare [^`]*)`", read(os.path.join(SKILL, "SKILL.md"))).group(1)
+        self.assertTrue(fnmatch.fnmatchcase(command, rule), (command, rule))
 
 
 class StopHook(unittest.TestCase):
