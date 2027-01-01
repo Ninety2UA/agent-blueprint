@@ -165,11 +165,16 @@ class Contract(Route):
             self.assertNotIn("dangerously", started)   # the restricted mode does not start with it
 
     def test_the_users_release_age_policy_holds(self):
+        """Every npm knows before=. The npm that comes with Node 22 does not know min-release-age and goes on without it."""
         self.agent("grok", "end_turn")
-        self.write("home/.npmrc", "min-release-age=36500\n")
-        outcome = self.worker("run", "grok")
-        self.assertFalse(outcome["sent"])
-        self.assertIn("npm's release-age setting", outcome["reason"])
+        known = subprocess.run(["npm", "config", "get", "min-release-age"], env=self.env, cwd=self.root, stdin=subprocess.DEVNULL,
+                               stdout=subprocess.PIPE, universal_newlines=True, check=True, timeout=60).stdout.strip() != "undefined"
+        for setting in ["before=2000-01-01"] + ["min-release-age=36500"] * known:
+            with self.subTest(setting):
+                self.write("home/.npmrc", setting + "\n")
+                outcome = self.worker("run", "grok")
+                self.assertFalse(outcome["sent"])
+                self.assertIn("npm's release-age setting", outcome["reason"])
 
 
 def run_range():
