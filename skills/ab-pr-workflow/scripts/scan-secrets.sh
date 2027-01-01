@@ -16,6 +16,8 @@
 #                        input): one full commit hash per line, oldest first, as
 #                        `git rev-list --reverse` prints them. An empty list scans nothing.
 #   --file PATH          Every line of a file, such as the PR body.
+#   --patterns           Print what is looked for and scan nothing: one PATTERN<tab>KIND per line,
+#                        the key shapes first and the generic assignment (any case) last.
 #
 # Looks for key-shaped strings: cloud access keys, GitHub and GitLab tokens, private key
 # blocks, JWTs, Slack, Stripe, Google, OpenAI and Anthropic tokens, and generic
@@ -59,11 +61,12 @@ sk_live_[0-9A-Za-z]{24,}\tStripe live key
 AIza[0-9A-Za-z_-]{35}\tGoogle API key
 sk-ant-[A-Za-z0-9_-]{20,}\tAPI key
 sk-[A-Za-z0-9]{32,}\tAPI key
+sk-(proj|svcacct|admin)-[A-Za-z0-9_-]{20,}\tAPI key
 eyJ[A-Za-z0-9_-]{10,}\\.eyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\tJWT
 -----BEGIN[[:space:]]+([A-Z]+[[:space:]]+)*PRIVATE[[:space:]]+KEY-----\tprivate key block')
 STRICT_PATTERNS=$(printf '%s\n' "$STRICT_TABLE" | cut -f1)
 # Case-insensitive: an assignment of a secret-named variable to a long opaque value.
-LOOSE_PATTERNS='(api[_-]?key|apikey|secret[_-]?key|client[_-]?secret|access[_-]?key|private[_-]?key|auth[_-]?token|access[_-]?token|secret|password|passwd|token)[[:space:]]*[=:][[:space:]]*["'"'"']?[A-Za-z0-9_/+.=-]{20,}'
+LOOSE_PATTERNS='(api[_-]?key|apikey|secret[_-]?key|client[_-]?secret|access[_-]?key|private[_-]?key|auth[_-]?token|access[_-]?token|secret|password|passwd|token)["'"'"']?[[:space:]]*[=:][[:space:]]*["'"'"']?[A-Za-z0-9_/+.=-]{20,}'
 # The kind of a hit that no key shape in STRICT_TABLE matches.
 OTHER_KIND="secret assignment"
 
@@ -405,6 +408,7 @@ while [ $# -gt 0 ]; do
         --commits=*) scan_list "${1#--commits=}"; shift ;;
         --file)    [ $# -ge 2 ] || { usage; exit 2; }; scan_file "$2"; shift 2 ;;
         --file=*)  scan_file "${1#--file=}"; shift ;;
+        --patterns) printf '%s\n%s\t%s\n' "$STRICT_TABLE" "$LOOSE_PATTERNS" "$OTHER_KIND"; shift ;;
         -h|--help) usage; exit 0 ;;
         *)         echo "scan-secrets: unknown argument: $1" >&2; usage; exit 2 ;;
     esac

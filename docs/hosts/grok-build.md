@@ -40,6 +40,7 @@ Set up a project: `/ab-project-start` in a session. The README's [Set up your pr
 - Manifest: Grok 1.0.34 reads the root `plugin.json` first and does not merge, so `.grok-plugin/plugin.json` in this repository is inert on that version and stays for versions that read it.
 - Binary collision: Grok installs `~/.grok/bin/agent`, which can shadow Cursor's `agent`; the blueprint always calls Cursor as `cursor-agent`.
 - Instructions: Grok loads both `AGENTS.md` and `CLAUDE.md` from one directory, which is why the scaffold's `CLAUDE.md` is the single line `@AGENTS.md` rather than a copy.
+- Cross-model review: Grok Build offers models of several providers and the script cannot tell which one the session runs on, so a swarm's reviewer on another provider's model is not run until you set `"crossModelReview": {"hostProvider": "xai"}` in `~/.agent-blueprint/config.json` (`openai`, `anthropic`, `google` or `xai`, whichever your sessions use). A reviewer you name in the conversation runs without it.
 
 ## Unattended runs
 
@@ -53,7 +54,7 @@ Posture: `grok -p --always-approve --sandbox workspace --output-format json --cw
 
 ## Privacy
 
-Nothing beyond the host's own terms is known.
+Nothing beyond the host's own terms is known. Once `hostProvider` is set, a review swarm also gives the change to one reviewer on another provider's model, on your own login there, unless you switch that off ([Cross-model review](../../README.md#cross-model-review-ab-cross-model-review)).
 
 ## Paths to avoid
 

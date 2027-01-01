@@ -2,7 +2,7 @@
 //
 // Exports
 //   DOCS_PAGES      [{ slug, headings }] for the twelve /docs/<slug>/ pages, in the plan's Docs order.
-//   GUIDE_PAGES     [{ slug, headings }] for the five /guides/<slug>/ pages.
+//   GUIDE_PAGES     [{ slug, headings }] for the six /guides/<slug>/ pages.
 //   README_PAGES    both lists joined, each entry with `kind` ("docs" | "guides") and `url` (the page's
 //                   root-relative site URL, used to rewrite README anchor links).
 //   ANCHOR_FALLBACKS  [[RegExp, url]] for top-level README headings no page renders: a README link to
@@ -36,6 +36,7 @@ export const DOCS_PAGES = [
 export const GUIDE_PAGES = [
   { slug: 'unattended-runs', headings: ['Unattended runs'] },
   { slug: 'team-work-and-swarms', headings: ['Team work and swarms', 'How helpers run'] },
+  { slug: 'cross-model-review', headings: ['Cross-model review (`ab-cross-model-review`)'] },
   { slug: 'model-and-effort', headings: ['Model and effort'] },
   { slug: 'knowledge-compounding', headings: ['Knowledge loop (`ab-knowledge-compounding`)'] },
   { slug: 'session-continuity', headings: ['Session continuity'] },

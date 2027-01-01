@@ -3,7 +3,7 @@ name: ab-deep-research
 description: "Researches a topic before planning with parallel helpers (docs, best practices, git history, past learnings, the code itself) and writes one brief. Use when planning in unfamiliar technology, before an architectural decision, or when the user asks to research or investigate first. Not for enriching an existing plan (ab-deepen-plan)."
 argument-hint: "<topic or feature to research>"
 metadata:
-  version: "4.4.0"
+  version: "4.5.0"
 ---
 
 # Deep Research — Multi-Agent Parallel Research
@@ -12,7 +12,7 @@ Five research helpers work in parallel, a synthesizer merges what they find, and
 
 **Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`.
 
-**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-deep-research", "version": "4.4.0", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-deep-research.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
+**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-deep-research", "version": "4.5.0", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-deep-research.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
 
 ## Step 0: Load Project Configuration
 

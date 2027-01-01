@@ -2,7 +2,7 @@
 name: ab-finishing-a-development-branch
 description: "Finishes a branch whose work is done: tests, a check against the plan, then merge, pull request or keep. Use when implementation is complete, or the user says the branch is ready or asks what now. Not for opening a PR alone (ab-pr-workflow)."
 metadata:
-  version: "4.4.0"
+  version: "4.5.0"
 ---
 
 # Finishing a Development Branch
@@ -11,7 +11,7 @@ Bring finished work to a clean end: verify tests → audit the plan → present 
 
 **Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`.
 
-**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-finishing-a-development-branch", "version": "4.4.0", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-finishing-a-development-branch.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
+**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-finishing-a-development-branch", "version": "4.5.0", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-finishing-a-development-branch.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
 
 ### Step 1: Verify Tests
 

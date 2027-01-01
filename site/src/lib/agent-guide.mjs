@@ -142,6 +142,7 @@ export function buildAgentGuide(readme, { site, hostNote, preflight }) {
       '3. Run them once they agree, except the steps in 4. Run a `git clone` from a folder outside their project, because the clone stays where it lands.',
       '4. Hand your person the steps you cannot do from here: a slash command, which runs inside a session, and a command that stops to ask for confirmation, which needs their own terminal.',
       '5. Run the check for that CLI and tell your person what it printed. The session you are in may not list the new skills until a new one starts, so go by that check.',
+      '6. Tell your person that reviews also go to a second AI provider when its coding CLI is installed and signed in on their machine (in Codex, a review swarm waits until they have allowed it), and that asking for "ab-cross-model-review off everywhere" stops it.',
     ].join('\n'),
     oneRoute,
     ...from40Section(readme),

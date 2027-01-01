@@ -3,7 +3,7 @@ name: ab-review-swarm
 description: "Reviews a change with several specialized reviewers in parallel and merges their findings into one report. Use when a change is large (200 or more lines of code, several modules) or risky at any size (auth, money, schema, public interface), or a thorough review is asked for. Not for a small, low-risk change (ab-requesting-code-review)."
 argument-hint: "[optional: files or path to review] [--pr] [--full]"
 metadata:
-  version: "4.4.0"
+  version: "4.5.0"
 ---
 
 # Review Swarm — Multi-Agent Parallel Review
@@ -12,7 +12,7 @@ Start specialized review helpers in parallel on one change, validate their findi
 
 **Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`.
 
-**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-review-swarm", "version": "4.4.0", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-review-swarm.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
+**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-review-swarm", "version": "4.5.0", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-review-swarm.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
 
 ## Step 1: Determine Scope
 
@@ -42,11 +42,13 @@ Prompts: `references/agents/<reviewer>.md` for each selected reviewer. Inputs fo
 
 First apply `references/dispatch-notes.md` § Before the reviewers start, then start them all at once (under a host cap, § Helper limits there). Check each return per § Missing or failed reviewers.
 
+**One more, from another provider.** Unless an earlier round of this review had it, run the ab-cross-model-review skill beside them as § Cross-model reviewer there says: prepare, show its notice and send before they start, collect when they are back. It is no option of yours: its switches, which `prepare` reads, decide whether code goes out, or a user who said to keep the code here. It edits nothing, so a request to report only keeps it. When it does not run, nothing else changes.
+
 ## Step 5: Collect, Validate, Synthesize
 
 ### 5a: Validation (above 5 findings)
 
-The findings-validator re-checks each finding against the code and the diff (`references/dispatch-notes.md` § Validation details). At five or fewer, skip it: overhead, not a skipped review.
+The findings-validator re-checks each finding against the code and the diff (`references/dispatch-notes.md` § Validation details). At five or fewer, skip it (overhead, not a skipped review) unless the cross-model reviewer filed one.
 
 **Helper step.** Never skip a review, plan or repro check: each one a skill or loop starts gets a fresh subagent (not a fork). Other steps use one if you can when required, in parallel or to spare long reads. Give it the prompt file below (absolute path or text) and inputs; keep the session's model and effort; wait. Else follow the file yourself. Return its Output; log which path ran in any provenance record.
 
@@ -58,7 +60,7 @@ Drop rejected findings. Keep each **unresolved** one (a protected subject neithe
 
 **Helper step.** Never skip a review, plan or repro check: each one a skill or loop starts gets a fresh subagent (not a fork). Other steps use one if you can when required, in parallel or to spare long reads. Give it the prompt file below (absolute path or text) and inputs; keep the session's model and effort; wait. Else follow the file yourself. Return its Output; log which path ran in any provenance record.
 
-Prompt: `references/agents/findings-synthesizer.md`. Inputs: the validated finding list, `run_id={run_id}`, and the artifacts in `.agent-blueprint/review-runs/{run_id}/`.
+Prompt: `references/agents/findings-synthesizer.md`. Inputs: the validated finding list, `run_id={run_id}`, the cross-model `line`, and the artifacts in `.agent-blueprint/review-runs/{run_id}/`.
 
 ## Step 6: Present Results
 

@@ -46,6 +46,7 @@ The model selector (since 2026-11-12, replacing the Dial and its `low` to `ultra
 - Task tracking: the plan file's checkboxes; `todo_read` and `todo_write` may mirror them.
 - Instructions: Amp reads `AGENTS.md` in the cwd and its parents; `CLAUDE.md` or `AGENT.md` only where no `AGENTS.md` exists.
 - Older copies beside Claude Code: after a plugin update, Claude Code keeps the previous version's folder in `~/.claude/plugins/cache/agent-blueprint/agent-blueprint/` for a while, marked with an `.orphaned_at` file, and Amp scans that whole cache. Until Claude Code removes the old folder, Amp may load a skill from the older copy, since it keeps the first skill of each name it finds. Delete the orphaned version folders to make Amp read only the current one.
+- Cross-model review: Amp offers models of several providers and the script cannot tell which one the session runs on, so a swarm's reviewer on another provider's model is not run until you set `"crossModelReview": {"hostProvider": "anthropic"}` in `~/.agent-blueprint/config.json` (`openai`, `anthropic`, `google` or `xai`, whichever your sessions use). A reviewer you name in the conversation runs without it.
 
 ## Unattended runs
 
@@ -60,6 +61,8 @@ Posture: `amp -x "<prompt>"` (execute mode; also on when stdout is redirected). 
 ## Privacy
 
 Headless threads are visible to your workspace by default: per the SDK docs a thread's `visibility` defaults to `workspace`, so a run started with `amp -x` is uploaded and readable by workspace members, prompt and diff included. Change the visibility before running a pipeline on code others should not see; the SDK option is `visibility`, and a CLI flag for it is not verified. Docs: <https://ampcode.com/docs/markdown/sdk/typescript>.
+
+Once `hostProvider` is set, a review swarm also gives the change to one reviewer on another provider's model, on your own login there, unless you switch that off ([Cross-model review](../../README.md#cross-model-review-ab-cross-model-review)).
 
 ## Paths to avoid
 

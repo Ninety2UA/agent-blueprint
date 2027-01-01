@@ -1,14 +1,14 @@
 <p align="center">
-  <img src="docs/images/hero.gif" alt="Agent Blueprint: 53 skills that take a coding agent from an idea to a reviewed pull request, in eight coding CLIs. A parts list names the eight tools with their install ids. Below it, a marker moves through six stages, each labeled with its skill: Design (ab-brainstorming), Plan (ab-writing-plans), Build (ab-orchestrate), Review (ab-review-swarm), Ship (ab-pr-workflow) and Learn (ab-knowledge-compounding). A dimension line over all six reads ab-build-pipeline, a checkpoint after each stage. After Learn, the marker returns to Design along a line labeled next session reads docs/." width="100%">
+  <img src="docs/images/hero.gif" alt="Agent Blueprint: 54 skills that take a coding agent from an idea to a reviewed pull request, in eight coding CLIs. A parts list names the eight tools with their install ids. Below it, a marker moves through six stages, each labeled with its skill: Design (ab-brainstorming), Plan (ab-writing-plans), Build (ab-orchestrate), Review (ab-review-swarm), Ship (ab-pr-workflow) and Learn (ab-knowledge-compounding). A dimension line over all six reads ab-build-pipeline, a checkpoint after each stage. After Learn, the marker returns to Design along a line labeled next session reads docs/." width="100%">
 </p>
 
 <p align="center">
-  <strong>53 skills that take a coding agent from an idea to a reviewed pull request, in eight coding CLIs: Claude Code, Codex, Antigravity, Grok Build, Pi, Cursor CLI, Hermes and Amp</strong>
+  <strong>54 skills that take a coding agent from an idea to a reviewed pull request, in eight coding CLIs: Claude Code, Codex, Antigravity, Grok Build, Pi, Cursor CLI, Hermes and Amp</strong>
 </p>
 
 <p align="center">
   <a href="https://agent-blueprint.dbenger.com/">Website</a> ·
-  <a href="#whats-new-in-v440">What's new</a> ·
+  <a href="#whats-new-in-v450">What's new</a> ·
   <a href="#install">Install</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#unattended-runs">Unattended runs</a> ·
@@ -29,6 +29,10 @@
 A coding agent starts every session from nothing. It doesn't know how your project works, what was decided last week, or which problems were already solved, and when you switch to another tool, whatever the last one learned stays behind.
 
 Agent Blueprint gives the agent one way of working that is the same in every tool. Skills take a feature from design through review to a pull request. Helper prompts handle the analysis that needs a fresh context, such as a security review or a plan check. Project documents under `docs/` carry conventions, decisions and solved problems from one session to the next, so they are there whichever of the eight tools opens the repository next.
+
+## What's new in v4.5.0
+
+Reviews now also go to a second AI provider when its coding CLI is installed and signed in on your machine. Work in Claude Code, and Codex reads the same change beside the review swarm's own reviewers; Antigravity or Grok Build takes its place where Codex is missing. Its findings go through the same validator into the same report. One line names the provider and the requested model before anything is sent, and the review goes on without waiting for an answer. In Codex a review swarm sends nothing there until you have allowed it. Each reviewer runs on your own login and counts against your limits there. To switch it off, ask for "ab-cross-model-review off" in a project or "ab-cross-model-review off everywhere". [Cross-model review](#cross-model-review-ab-cross-model-review) says what it needs, what it sends and what it cannot promise. Release notes: [`docs/releases/v4.5.0-release-notes.md`](docs/releases/v4.5.0-release-notes.md).
 
 ## What's new in v4.4.0
 
@@ -81,13 +85,13 @@ Cursor CLI and Amp no longer list every skill twice next to Claude Code. Both re
 This is a clean break. Skill names, the instructions file and the working folders all changed, so a project that used v3 needs one migration step, described in [Upgrade from v3](#upgrade-from-v3).
 
 1. It runs in eight tools: Claude Code, Codex, Antigravity, Grok Build, Pi, Cursor CLI, Hermes and Amp. Every tool with a plugin system gets a committed manifest that points at the same `skills/` folder (`.claude-plugin/`, `.codex-plugin/`, the root `plugin.json` for Antigravity, `.grok-plugin/`, the `pi` key in `package.json`, `.cursor-plugin/`), and the rest read one shared copy of the skills. You run `bash install.sh` and it installs for every tool it finds. Each tool has a support note under [`docs/hosts/`](docs/hosts/README.md) that says what is different there.
-2. Every skill name starts with `ab-`. There are 53 skills, from `ab-brainstorming` to `ab-ship-pipeline`. The prefix keeps them apart from other skill packs in a shared skills folder. Two skills merged and one was renamed: `agent-teams` and `team-execution` are now `ab-orchestrate`, and `migrate-to-plugin` is `ab-migrate`. The full old-to-new list is [`docs/upgrade/v4-skill-names.tsv`](docs/upgrade/v4-skill-names.tsv).
+2. Every skill name starts with `ab-`. There are 54 skills, from `ab-brainstorming` to `ab-ship-pipeline`. The prefix keeps them apart from other skill packs in a shared skills folder. Two skills merged and one was renamed: `agent-teams` and `team-execution` are now `ab-orchestrate`, and `migrate-to-plugin` is `ab-migrate`. The full old-to-new list is [`docs/upgrade/v4-skill-names.tsv`](docs/upgrade/v4-skill-names.tsv).
 3. Agents became helper prompts. The 29 v3 agent files are now 30 prompt files kept inside the skills that use them (`skills/<skill>/references/agents/<name>.md`). A skill hands one to a helper where the tool has subagents, and follows it in the main session where the tool has none; both ways return the same output. No prompt sets a model or an effort, so helpers work at the level you chose for the session.
 4. `AGENTS.md` is the instructions file. Every one of the eight tools reads it. For Claude Code, `CLAUDE.md` holds the single line `@AGENTS.md`. The `ab-project-start` skill merges its sections into the files a project already has and never overwrites them.
 5. Working files live in `.agent-blueprint/`. Plans in progress, review runs, debug notes, the team ledger and run state moved out of `.claude/`, which the other tools treat as foreign. Session notes are in `docs/context/STATUS.md`.
 6. Team work runs in every tool. `ab-orchestrate` runs a plan through a task ledger in dependency-ordered waves. It uses helpers where the tool has them and runs the tasks one after another where it does not. Claude Code Agent Teams and Codex `multi_agent_v2` are optional extras on top of the ledger.
 7. One ship runner for any tool. `skills/ab-ship-pipeline/scripts/run.sh --host <tool> "<feature>"` runs a feature end to end without you, starting a fresh session for every iteration. It pushes and opens the pull request only after its own secret scan. See [Unattended runs](#unattended-runs).
-8. Hooks are optional. Claude Code gets 9 hook handlers and Codex 4. The other six tools run every pipeline without them.
+8. Hooks are optional. Claude Code gets 10 hook handlers and Codex 4. The other six tools run every pipeline without them.
 9. New checks keep every skill portable. CI checks the rules all eight tools need (frontmatter, the `ab-` prefix, an 8,000-byte cap on every `SKILL.md`, no tool-specific variables), that every manifest and skill carries the same version, and that shared text matches its source. The full list is under [Consistency gates](#consistency-gates-ci).
 10. `ab-migrate` cleans a v3 project. It finds what v3 left in a project, asks once, removes only the blueprint's own files behind a backup branch, and turns `CLAUDE.md` into `AGENTS.md`.
 11. Each tool was tested before the release. A local smoke test ran a sample project through the main pipelines in every installed tool, and an evaluation compared v3.8.0 with v4.0.0 on the same tasks. The results are under [Tested in each tool](#tested-in-each-tool).
@@ -181,6 +185,8 @@ bash install.sh --copy-dir /path/to/skills   # copy the skills somewhere else, f
 
 Start a session and ask which skills it has that start with `ab-`. You should see each of them once; the support note for your tool names its own listing command. Two skills, `ab-plugin-update` and `ab-migrate`, are manual-only and stay out of that list on purpose: they run only when you name them. In Codex you can also type `$` to open the skill picker, which shows each skill by its display name, such as Project Setup.
 
+Reviews also go to a second AI provider when its coding CLI is installed and signed in on this machine (in Codex, a review swarm waits until you have allowed it). To stop that, ask for "ab-cross-model-review off" in a project, or "ab-cross-model-review off everywhere".
+
 ### Set up your project
 
 Run the setup skill, `ab-project-start`, first thing in a new project, or when you add the blueprint to a project that already exists. Start it with `/ab-project-start` in Claude Code, Antigravity, Grok Build, Cursor CLI and Hermes; Claude Code's menu also lists it as `/agent-blueprint:ab-project-start`. In Codex it is `$ab-project-start`, and Codex offers it right after you install the plugin. In Pi it is `/skill:ab-project-start`, and in Amp you ask in plain words: "use the ab-project-start skill".
@@ -206,7 +212,7 @@ What each tool supports:
 
 | Tool | Hooks | Helpers | Manual-only skills |
 |---|---|---|---|
-| Claude Code | 9 handlers | Subagents, worktree isolation | Kept out of the model's list |
+| Claude Code | 10 handlers | Subagents, worktree isolation | Kept out of the model's list |
 | Codex | 4 handlers, after you trust them in `/hooks` | Subagents, file ownership | Kept out of the model's list |
 | Antigravity | None | Subagents, worktree isolation | Kept out of the model's list (smoke test on 1.2.16) |
 | Grok Build | None | Subagents, worktree isolation | Kept out of the model's list |
@@ -310,10 +316,10 @@ In any tool, the `ab-plugin-update` skill finds the route you used, runs it and 
 
 ```
 Plugin (installed in your tool, zero files in your project)
-├── 53 skills            skills/<name>/SKILL.md with references/ (prompt files, procedures) and optional scripts/ and assets/
+├── 54 skills            skills/<name>/SKILL.md with references/ (prompt files, procedures) and optional scripts/ and assets/
 │                        ab-build-pipeline, ab-ship-pipeline, ab-brainstorming, ab-review-swarm, ab-orchestrate, ab-migrate, ...
 ├── 30 helper prompts    skills/<skill>/references/agents/<name>.md: a helper runs it where the tool has subagents, the session follows it where not
-└── 9 hooks              hooks/claude-code.json (session-start, prompt-guard, validate-commit, sdd-cache pre and post,
+└── 10 hooks             hooks/claude-code.json (session-start, prompt-guard, validate-commit, sdd-cache pre and post, peer-notice,
                          read-injection-scanner, ship-loop, task-completed, teammate-idle) and hooks/codex.json (four of them)
 
 your-project/ (scaffolded by ab-project-start)
@@ -410,7 +416,7 @@ The repository checks itself against its own files, not against numbers someone 
 
 | Command | Checks |
 |---------|--------|
-| `bash scripts/check-drift.sh` | Count claims in the manifests, the README, `AGENTS.md` and the README hero's source in `site/motion/readme-hero/` match the tree: 53 skills, 9 hooks, 30 helper prompts, and Codex's description counts the command handlers in `hooks/codex.json`. The site source in `site/src/` and the other motion sources in `site/motion/` state no literal skill, helper or hook count, and every skill sits in exactly one README phase table. It also fails when README.md or the site source brings back adoption or ecosystem wording |
+| `bash scripts/check-drift.sh` | Count claims in the manifests, the README, `AGENTS.md` and the README hero's source in `site/motion/readme-hero/` match the tree: 54 skills, 10 hooks, 30 helper prompts, and Codex's description counts the command handlers in `hooks/codex.json`. The site source in `site/src/` and the other motion sources in `site/motion/` state no literal skill, helper or hook count, and every skill sits in exactly one README phase table. It also fails when README.md or the site source brings back adoption or ecosystem wording |
 | `npx astro check` (in `site/`) | Type errors in the site's `.astro` and TypeScript files, under Astro's strict settings. Run it after `npm ci` in `site/` |
 | `python3 scripts/check-site.py site/dist` | The built site against the tree: one page per skill, each helper prompt once on the Skills page, the counts and version the pages state, no `SKILL.md` in the build, no adoption or ecosystem wording, internal links that resolve, and a title, description and canonical link on every page. Build the site first with `npm ci` and `npm run build` in `site/`, which needs Node 22.12 or later |
 | `node --test 'site/test/**/*.test.mjs'` | The site's data modules against the tree, such as the README, SKILL.md, release and tutorial parsers, each section's page order and llms.txt. On the built pages: a title and description of their own, the sitemap, the Changelog page, no Kit page (it is served by `npm run dev` only), islands that hydrate only on first interaction, and no script or stylesheet from another origin. Run it from the repository root with the glob quoted, after the site build: without `site/dist` the built-page tests skip |
@@ -443,11 +449,50 @@ If you have switched on a native team feature, the lead uses it on top of the le
 
 ### Review swarm (`ab-review-swarm`)
 
-Reviews a change with specialized reviewers in parallel: quality, simplicity and tests every time; security, performance, conventions, frontend, architecture, data and schema when the diff calls for them. A validator re-checks the findings, and a synthesizer merges them into one prioritized P1/P2/P3 report.
+Reviews a change with specialized reviewers in parallel: quality, simplicity and tests every time; security, performance, conventions, frontend, architecture, data and schema when the diff calls for them. One more reviewer joins them on [another provider's model](#cross-model-review-ab-cross-model-review) when you have its CLI. A validator re-checks the findings, and a synthesizer merges them into one prioritized P1/P2/P3 report.
 
 <p align="center">
   <img src="docs/images/review-swarm.png" alt="Review swarm: parallel reviewers, a validator and a findings synthesizer" width="90%">
 </p>
+
+### Cross-model review (`ab-cross-model-review`)
+
+The swarm's own reviewers all run on your session's model and share its blind spots. So every swarm gets one more reviewer, on another provider's model. That reviewer is a coding CLI you have installed and signed in to. In Claude Code it is Codex, or Antigravity or Grok Build when Codex is not ready; in Codex it is Claude Code first. Its findings are validated and merged with the others, and the report says which CLI and model they came from.
+
+It is on from the start, unattended runs included; only in Codex does a swarm want your permission first ([below](#what-it-needs)). Before anything is sent, one line names the provider and the requested model and says that the reviewed code goes there. The line is a notice: nothing waits for an answer.
+
+#### Switch it off
+
+| Where | Do this |
+|---|---|
+| One project | Ask for "ab-cross-model-review off" |
+| Every project | Ask for "ab-cross-model-review off everywhere" |
+| One session or a CI job | Set `AGENT_BLUEPRINT_PEER=off` in its environment |
+| Everyone who works in a repository | Commit `{"crossModelReview": {"mode": "off"}}` in its `.agent-blueprint/config.json`; a branch that removes it is still reviewed under it |
+
+"on" in place of "off" brings it back. "ab-cross-model-review check" says whether it is on, who would review and what each CLI is missing, and sends nothing.
+
+#### What it needs
+
+One of those CLIs, signed in, from another provider than the one your session runs on, plus Node 22.13 or newer with `npx`, `jq`, Python 3 and `git`. On Windows it needs WSL. Where something is missing, the review runs as before and its report says why nobody else reviewed.
+
+In Claude Code and Codex the session's provider is known. Antigravity, Cursor CLI, Grok Build, Hermes and Amp each offer models of several providers, so there you set `hostProvider` once in `~/.agent-blueprint/config.json`; until then nothing is sent on its own. In Pi it is known when the session runs on a provider's own service.
+
+In Codex a review swarm sends no code to another provider until you have allowed it. Ask once for "ab-cross-model-review on everywhere", and put the rule it prints into `~/.codex/rules/agent-blueprint.rules`. Until then the swarm runs without the second reviewer, and its report says why. A review you ask for by name ("have Claude Code review this") often goes out without these steps, because Codex can take the request itself as permission; it can also refuse. [The Codex page](docs/hosts/codex.md#what-is-missing-or-different) has the details.
+
+#### What is sent
+
+The change, the plan or spec it has to meet, and whatever the reviewer reads in a private copy of your project's tracked files. The copy leaves out hidden files, files that hold a key or a password, and instruction files for agents. The change is searched for keys and passwords first, and a hit stops the pass. Files your project closes to agents, in `.cursorignore` or in Claude Code's `Read` rules for example, are not sent ([the full list](skills/ab-cross-model-review/references/routes.md)). Each reviewer runs on your own login, plan and limits with that provider, under its terms. The blueprint never asks for a login, and never reads or copies one.
+
+#### What it cannot promise
+
+The reviewer is told to read and is refused everything else, including what you have allowed its CLI for good, and the reviewed repository cannot change how a reviewer starts. That is best effort and no sandbox: the CLI runs as you and can read what you can read. Use a container where that is not acceptable.
+
+#### Choose the reviewer
+
+Name the reviewer, the model and the effort in the conversation ("have Codex look at this with gpt-6.3-astra at high") or for good in the settings file ([`settings.md`](skills/ab-cross-model-review/references/settings.md)). Cursor CLI, OpenCode and Pi review only when you name them. A plan or another document goes to a second model only when you ask for it.
+
+Seen running with a real login on Linux: Codex, Claude Code, Antigravity, Grok Build and Cursor CLI. On macOS: Codex, Claude Code and Antigravity. OpenCode and Pi are not tested with one yet. [`routes.md`](skills/ab-cross-model-review/references/routes.md) has the versions, and how each CLI is kept to reading.
 
 ### Research swarm (`ab-deep-research`)
 
@@ -478,6 +523,8 @@ A typical feature combines them: `ab-deep-research`, then `ab-brainstorming`, th
 
 The blueprint never picks a model or an effort level for you, in any tool. No skill or helper prompt sets either one, so a pipeline reasons at whatever level your session runs, and a helper inherits that choice wherever the tool passes it on. The blueprint never switches models to save effort.
 
+The one reviewer on another provider's model ([Cross-model review](#cross-model-review-ab-cross-model-review)) runs on that CLI's default model and effort, unless you name a model or an effort for it. For Claude Code that is the default of your plan, because it runs without your settings file there.
+
 | Tool | Set the model | Set the effort | Do helpers inherit them? |
 |---|---|---|---|
 | Claude Code | `/model` in a session, or `claude --model <model>` | `/effort`, `claude --effort <level>`, or `CLAUDE_CODE_EFFORT_LEVEL`; a level saved in settings applies below those | Yes, on the session's model: a helper with no effort of its own runs at the session level (verified on 2.1.284), unless you set `CLAUDE_CODE_SUBAGENT_EFFORT` (2.1.316), which gives helpers a level of their own |
@@ -506,7 +553,7 @@ The ship runner passes no model or effort flag of its own, so an unattended run 
 ## Skills reference
 
 <p align="center">
-  <img src="docs/images/skills-map.png" alt="Map of the 53 skills by phase" width="90%">
+  <img src="docs/images/skills-map.png" alt="Map of the 54 skills by phase" width="90%">
 </p>
 
 Each skill is a folder under `skills/` with a `SKILL.md` that stays under 8,000 bytes and a `references/` folder with the detail it loads at the point of use.
@@ -557,6 +604,7 @@ Each skill is a folder under `skills/` with a `SKILL.md` that stays under 8,000 
 | [ab-iterative-refinement](skills/ab-iterative-refinement/) | Review, fix and review again until the findings converge (fast, deep or perfect) | Ship pipeline reviews, `ab-build-pipeline --iterate N` |
 | [ab-add-tests](skills/ab-add-tests/) | Backfills tests for code that has none, ranked by risk, with you choosing which gaps to fill | Improving coverage |
 | [ab-browser-testing](skills/ab-browser-testing/) | Verifies UI changes in a real browser through a browser automation tool, including error states and viewports | After UI changes |
+| [ab-cross-model-review](skills/ab-cross-model-review/) | One reviewer on another provider's model, through a coding CLI you have signed in to; part of every swarm unless switched off | `ab-review-swarm`, or "have Codex look at this" |
 | [ab-document-review](skills/ab-document-review/) | Three-pass review of a document (accuracy against the repository, clarity, completeness) with a verdict | Specs, plans, READMEs, runbooks |
 
 ### Completion phase
@@ -580,7 +628,7 @@ Each skill is a folder under `skills/` with a `SKILL.md` that stays under 8,000 
 | [ab-context-checkpoint](skills/ab-context-checkpoint/) | A timestamped recovery point with progress, decisions, next steps and open questions | Before risky operations or a long session |
 | [ab-session-continuity](skills/ab-session-continuity/) | Keeps `docs/context/STATE.md` current across session boundaries with a HEAD stamp | During wave orchestration |
 | [ab-backlog-triage](skills/ab-backlog-triage/) | Sorts the `BACKLOG.md` inbox into prioritized, typed items against the goals | When the inbox grows |
-| [ab-health-check](skills/ab-health-check/) | Eight areas (build, tests, lint, dependencies, conventions, docs, backlog, git) checked with the project's own commands | Periodic check |
+| [ab-health-check](skills/ab-health-check/) | Nine areas (build, tests, lint, dependencies, conventions, docs, backlog, git, cross-model review) checked with the project's own commands | Periodic check |
 
 ### Operations
 
@@ -845,10 +893,11 @@ An evaluation then ran the same fixture tasks on v3.8.0 and v4.0.0 in Claude Cod
 ## Release history
 
 <details>
-<summary>v2.3 to v4.4.0</summary>
+<summary>v2.3 to v4.5.0</summary>
 
 | Version | Date | What changed |
 |---|---|---|
+| v4.5.0 | 2027-01-01 | Every review swarm gets one more reviewer, on another provider's model, when that provider's coding CLI is installed and signed in. New skill ab-cross-model-review, which also switches it off for a project or everywhere. |
 | v4.4.0 | 2026-12-31 | Shorter skills for the current models, fixes for runs that could lose files or miss findings, and no context monitor hook. Model, effort and limit notes for Opus 5.6, Codex 0.180 and the other tools. |
 | v4.3.3 | 2026-12-05 | The pipelines spend less on helpers, and every review, plan check and reproduction check still runs in a fresh subagent. ab-systematic-debugging reproduces before its first edit, a review re-checks fixes in the session, and the framework docs researcher answers only what its brief names: 21 percent cheaper at `xhigh` on the smoke eval. |
 | v4.3.2 | 2026-11-23 | The build and ship pipelines start research helpers only when a change calls for them, ab-requesting-code-review holds one risk list that sends a change to ab-review-swarm, and a dependency the user named is added unless a maintenance, license or security check flags it. |
@@ -890,7 +939,7 @@ Whichever you already use. The tables under [Install](#install) show what each o
 <details>
 <summary><strong>Does it work without hooks?</strong></summary>
 
-Yes. Hooks exist only for Claude Code (`hooks/claude-code.json`, 9 handlers) and Codex (`hooks/codex.json`, 4; Codex runs them after you trust them in `/hooks`). The other six tools lose only what the hooks add: the session-start pointer to `docs/context/STATUS.md`, the injection scanners on reads and writes, the commit-message check, the fetch cache, the ship-pipeline Stop guard and the Agent Teams gates. No pipeline depends on any of them, and the ship runner drives an unattended run through `state.json` in every tool.
+Yes. Hooks exist only for Claude Code (`hooks/claude-code.json`, 10 handlers) and Codex (`hooks/codex.json`, 4; Codex runs them after you trust them in `/hooks`). The other six tools lose only what the hooks add: the session-start pointer to `docs/context/STATUS.md`, the injection scanners on reads and writes, the commit-message check, the fetch cache, the line that shows who a cross-model review goes to, the ship-pipeline Stop guard and the Agent Teams gates. No pipeline depends on any of them, and the ship runner drives an unattended run through `state.json` in every tool.
 </details>
 
 <details>
@@ -921,6 +970,18 @@ Skills are instructions for the main session: they guide the work during your co
 <summary><strong>Will this slow my sessions down?</strong></summary>
 
 `AGENTS.md` adds a small amount of context. Skills load when they run, not up front, and each `SKILL.md` stays under 8,000 bytes with its detail in `references/`, read at the point of use. A full pipeline does take longer than a single prompt, because it plans, reviews and verifies: see the evaluation under [Tested in each tool](#tested-in-each-tool).
+</details>
+
+<details>
+<summary><strong>Does my code go to another AI provider?</strong></summary>
+
+From 4.5.0, yes, when you have a second provider's coding CLI installed and signed in. Every review swarm then gives the change to one reviewer there, and says so in one line before it sends. In Codex a swarm does so only after you have allowed it, while a review you ask for by name can go out without that step. Ask for "ab-cross-model-review off" to stop it in a project, or "ab-cross-model-review off everywhere". A team can rule it out for a repository by committing `{"crossModelReview": {"mode": "off"}}` in `.agent-blueprint/config.json`, or allow only some reviewers with `{"crossModelReview": {"peers": ["claude"]}}`. [Cross-model review](#cross-model-review-ab-cross-model-review) lists what is sent. The hosted agent has no second CLI and sends nothing this way.
+</details>
+
+<details>
+<summary><strong>What does the second provider's review cost?</strong></summary>
+
+One review per swarm, charged to your plan or API account with that provider and counted against its limits. It reviews the first round only: a loop that fixes and reviews again leaves it out of the later rounds. It runs beside the other reviewers, takes one to ten minutes and ends by itself after twenty.
 </details>
 
 <details>

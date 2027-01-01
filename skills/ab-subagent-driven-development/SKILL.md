@@ -2,7 +2,7 @@
 name: ab-subagent-driven-development
 description: "Runs a plan in this session with a fresh helper per task, each checked for spec and then code quality. Use when a plan's tasks are mostly independent and each needs its own review. Not for parallel team work (ab-orchestrate)."
 metadata:
-  version: "4.4.0"
+  version: "4.5.0"
 ---
 
 # Subagent-Driven Development
@@ -15,7 +15,7 @@ Weighing this against ab-executing-plans: `references/advantages.md`. The loop a
 
 **Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`.
 
-**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-subagent-driven-development", "version": "4.4.0", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-subagent-driven-development.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
+**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-subagent-driven-development", "version": "4.5.0", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-subagent-driven-development.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
 
 Work in an isolated workspace (the ab-using-git-worktrees skill). On main or master, branch first unless the user said to work there, since every task commits.
 

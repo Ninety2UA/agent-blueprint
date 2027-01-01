@@ -1,0 +1,6 @@
+{"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocolVersion":1,"clientCapabilities":{"fs":{"readTextFile":true,"writeTextFile":true},"terminal":true,"session":{"compaction":{}}},"clientInfo":{"name":"acpx","version":"0.28.0"}}}
+{"jsonrpc":"2.0","id":0,"result":{"protocolVersion":1,"agentCapabilities":{"loadSession":false},"authMethods":[]}}
+{"jsonrpc":"2.0","id":1,"method":"session/new","params":{"cwd":"/work","mcpServers":[]}}
+{"jsonrpc":"2.0","id":1,"result":{"sessionId":"stub-session-1"}}
+{"jsonrpc":"2.0","id":2,"method":"session/set_config_option","params":{"sessionId":"stub-session-1","configId":"mode","value":"default"}}
+{"jsonrpc":"2.0","id":2,"error":{"code":-32602,"message":"stub: no such option"}}

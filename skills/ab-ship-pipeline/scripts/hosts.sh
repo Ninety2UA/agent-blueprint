@@ -245,7 +245,7 @@ host_catalog_dirs() {
 # are parsed by pi_source.py beside this file, which install.sh reads them with too.
 _native_package_skill_dirs() {
     command -v python3 >/dev/null 2>&1 || return 0
-    python3 - "$1" "$AB_HOSTS_DIR/pi_source.py" <<'PY'
+    python3 -I - "$1" "$AB_HOSTS_DIR/pi_source.py" <<'PY'
 import importlib.util, json, os, sys
 from pathlib import Path
 home = Path(os.environ["HOME"])
@@ -294,7 +294,7 @@ _existing() { local p; for p in "$@"; do [ -d "$p" ] && echo "$p"; done; return 
 # with the newest cached version under plugins/cache/<marketplace>/<name>/.
 _enabled_plugin_skill_dirs() {
     command -v python3 >/dev/null 2>&1 || return 0
-    python3 - "$1" "$2" <<'PY'
+    python3 -I - "$1" "$2" <<'PY'
 import json, os, re, sys
 host, cfg = sys.argv[1], sys.argv[2]
 dirs = []
@@ -339,7 +339,7 @@ host_usage() {
         codex|pi|hermes|amp) echo "tokens=n/a cost=n/a"; return 0 ;;
     esac
     command -v python3 >/dev/null 2>&1 || { echo "tokens=n/a cost=n/a"; return 0; }
-    host_last_json "$log" | python3 -c '
+    host_last_json "$log" | python3 -I -c '
 import json, sys
 raw = sys.stdin.read().strip()
 doc = json.loads(raw) if raw else None
@@ -364,7 +364,7 @@ print("tokens=%s cost=%s" % (tokens, cost))
 # host_last_json LOG: the last JSON object a host wrote to LOG (a JSON result after the prompt
 # header, or the last line that is one), compact, or nothing. Needs python3.
 host_last_json() {
-    python3 - "$1" <<'PY'
+    python3 -I - "$1" <<'PY'
 import json, sys
 text = open(sys.argv[1], encoding="utf-8", errors="replace").read()
 doc = None
@@ -399,7 +399,7 @@ _json_bool() {
     local file="$1" key="$2"
     [ -f "$file" ] || { echo missing; return 0; }
     if command -v python3 >/dev/null 2>&1; then
-        python3 - "$file" "$key" <<'PY'
+        python3 -I - "$file" "$key" <<'PY'
 import json, sys
 try:
     v = json.load(open(sys.argv[1], encoding="utf-8")).get(sys.argv[2])
@@ -560,7 +560,7 @@ host_final_message() {
         claude|cursor-agent|grok|agy|fake)
             # claude and cursor-agent: .result; grok: .text; agy: unverified, tries the same names.
             if command -v python3 >/dev/null 2>&1; then
-                host_last_json "$log" | python3 -c '
+                host_last_json "$log" | python3 -I -c '
 import json, sys
 raw = sys.stdin.read().strip()
 doc = json.loads(raw) if raw else None

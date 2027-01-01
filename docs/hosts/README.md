@@ -1,6 +1,6 @@
 # Host support notes
 
-Agent Blueprint runs its 53 `ab-` skills in eight coding CLIs. Each note below covers one host: how to install it by that host's own route from GitHub, how to invoke a skill, where model and effort are set, what the host lacks or does differently, how the ship runner drives it unattended, what to know about privacy, which paths to leave alone, and its status in the v4.0.0 smoke test. The skill files are the same everywhere; only the install route, the invocation form, the helper tool and the hooks differ. A host that fails the smoke test through a vendor bug ships marked degraded in its note, with the upstream link.
+Agent Blueprint runs its 54 `ab-` skills in eight coding CLIs. Each note below covers one host: how to install it by that host's own route from GitHub, how to invoke a skill, where model and effort are set, what the host lacks or does differently, how the ship runner drives it unattended, what to know about privacy, which paths to leave alone, and its status in the v4.0.0 smoke test. The skill files are the same everywhere; only the install route, the invocation form, the helper tool and the hooks differ. A host that fails the smoke test through a vendor bug ships marked degraded in its note, with the upstream link.
 
 The last row is the hosted option: the same skills as an agent on Vercel's Eve framework that you deploy to your own Vercel account, Railway or server. It is not one of the eight CLIs, the ship runner does not drive it, and its note names the skills that are degraded there.
 

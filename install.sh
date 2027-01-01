@@ -207,7 +207,9 @@ limited() {
     # This bash writes its own pid to the mark, then becomes CMD, so the watchdog reads CMD's pid.
     # shellcheck disable=SC2016 # the inner bash expands these, not this one
     "$BASH" -c 'echo "$$" > "$0"; exec "$@"' "$mark" "$@" || status=$?
-    kill "$watchdog" 2>/dev/null || true
+    # KILL, since a subshell that TERM reaches right after its fork still has this script's EXIT trap and
+    # runs it: that removes RUN_STATE, and the run ends here without a word.
+    kill -9 "$watchdog" 2>/dev/null || true
     wait "$watchdog" 2>/dev/null || true
     while read -r line; do
         if [ "$line" = stopped ]; then status=124; fi

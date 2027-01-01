@@ -14,6 +14,8 @@ node scripts/check-skill-count.mjs              # fail unless Eve sees every ski
 
 `npm run build` runs the count check before `eve build`, and a Vercel build runs it before the agent service builds.
 
+One skill does nothing here on purpose: `ab-cross-model-review` hands a review to a coding CLI that somebody has signed in to with their own account, and a hosted agent must not run on a personal subscription. The shell sets `AGENT_BLUEPRINT_PEER=hosted`, the skill reports the pass as not run, and a review goes on with the roster's own reviewers.
+
 ## Pre-flight
 
 Have these ready before you deploy a copy:

@@ -3,7 +3,7 @@ name: ab-orchestrate
 description: "Runs a plan as team work: waves of parallel helpers with a task ledger, checks between waves, then review. Use when a plan has four or more tasks, some independent, or the user asks for parallel or team execution. Not for batches the user reviews (ab-executing-plans)."
 argument-hint: "[path to plan file] [--no-review] [--wave-size N] [--iterations N] [--convergence fast|deep|perfect]"
 metadata:
-  version: "4.4.0"
+  version: "4.5.0"
 ---
 
 # Orchestrate — Team Work in Waves
@@ -14,7 +14,7 @@ The same run works everywhere. Where the tool can start helpers, a wave's worker
 
 **Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`.
 
-**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-orchestrate", "version": "4.4.0", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-orchestrate.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
+**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-orchestrate", "version": "4.5.0", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-orchestrate.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
 
 ## Parse Arguments
 

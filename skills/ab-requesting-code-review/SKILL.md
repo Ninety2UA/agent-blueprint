@@ -2,7 +2,7 @@
 name: ab-requesting-code-review
 description: "Gets one fresh reviewer's findings on a commit, branch or working tree. Use when a task is finished, before merging, or when the user asks for a check of recent changes. Not for large or risky changes such as auth, money or schemas (ab-review-swarm)."
 metadata:
-  version: "4.4.0"
+  version: "4.5.0"
 ---
 
 # Requesting Code Review
@@ -11,7 +11,7 @@ The outcome is one well-defined range of changes reviewed by the code-reviewer h
 
 **Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`.
 
-**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-requesting-code-review", "version": "4.4.0", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-requesting-code-review.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
+**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-requesting-code-review", "version": "4.5.0", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-requesting-code-review.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
 
 ## When to review
 
@@ -27,6 +27,8 @@ The outcome is one well-defined range of changes reviewed by the code-reviewer h
 - could be wrong in a way no test or type check in the change would show, far from the change site (a wrong total, a leaked record, a caller in another module).
 
 Adding an option, an output format or an endpoint without changing existing behaviour is none of these, nor is reading stored data. Everything else gets this pass, because each extra reviewer costs a full read of the change and its findings still have to be validated.
+
+**Another model's view.** When the user asks for a review by another model or CLI ("have Codex look at this"), use the ab-cross-model-review skill. This pass stays on the session's own model.
 
 ## 1. Choose the range
 

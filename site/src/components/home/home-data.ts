@@ -100,11 +100,12 @@ export const STATIONS: Station[] = [
   },
   {
     name: 'Review',
-    desc: 'Narrow reviewers run in parallel, then the change is fixed and reviewed again until the findings converge. Nothing is called done without fresh evidence.',
+    desc: 'Narrow reviewers run in parallel, one of them on another provider\'s model when you have its CLI. Then the change is fixed and reviewed again until the findings converge. Nothing is called done without fresh evidence.',
     lead: 'ab-review-swarm',
     helpers: ['code-reviewer', 'security-sentinel', 'findings-validator', 'findings-synthesizer'],
     skills: [
       'ab-review-swarm',
+      'ab-cross-model-review',
       'ab-iterative-refinement',
       'ab-requesting-code-review',
       'ab-receiving-code-review',

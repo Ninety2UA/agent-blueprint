@@ -50,6 +50,18 @@
     ],
     "PostToolUse": [
       {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Bash(*prepare --run-id*)",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/handlers/peer-notice.js"],
+            "timeout": 3
+          }
+        ]
+      },
+      {
         "matcher": "Read",
         "hooks": [
           {

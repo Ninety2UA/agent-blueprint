@@ -2,7 +2,7 @@
 name: ab-iterative-refinement
 description: "Reviews and fixes a change in rounds until a review comes back clean enough. Use when a pipeline reaches its review stage, or the user wants code polished past one review pass."
 metadata:
-  version: "4.4.0"
+  version: "4.5.0"
 ---
 
 # Iterative Refinement
@@ -11,7 +11,7 @@ This skill takes an implemented change through review→fix→review cycles and 
 
 **Working folder.** Blueprint working files live under `.agent-blueprint/` in the project root. Before the first write there, make sure `.agent-blueprint/.gitignore` exists and lists `run/`, `team/`, `review-runs/`, `cache/` and `.gitignore`.
 
-**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-iterative-refinement", "version": "4.4.0", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-iterative-refinement.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
+**Provenance record.** Before any other work, run this as written from the project root: `mkdir -p .agent-blueprint/run/provenance && date -u +'{"skill": "ab-iterative-refinement", "version": "4.5.0", "started_at": "%Y-%m-%dT%H:%M:%SZ", "helper_steps": []}' > .agent-blueprint/run/provenance/ab-iterative-refinement.json`. Each Helper step adds `{step, path: helper|inline}` to `helper_steps`.
 
 ## Configuration
 
@@ -47,7 +47,7 @@ Run Step 2 per iteration up to `max_iterations`, leaving at 2b when converged or
 
 ### 2a. Review
 
-Run the ab-review-swarm skill on the scope, with fresh reviewers every round, and collect its synthesized P1/P2/P3 counts. Add every earlier finding not yet fixed, declined or deferred: it stays open whether or not a fresh reviewer raises it again.
+Run the ab-review-swarm skill on the scope, with fresh reviewers every round (its cross-model reviewer in round 1 only), and collect its synthesized P1/P2/P3 counts. Add every earlier finding not yet fixed, declined or deferred: it stays open whether or not a fresh reviewer raises it again.
 
 **Declined findings stay declined.** Keep a running list of findings already settled in earlier iterations: the user's Skip or Defer, a present-tier choice already made, a fix reverted as deferred in 2e. Pass the list to each new review round, and drop a re-raised finding that matches one by `file` + title fingerprint unless the code at that location changed since. Dropped re-raises don't count toward convergence.
 

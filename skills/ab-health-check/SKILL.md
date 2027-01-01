@@ -80,6 +80,13 @@ git log @{u}..HEAD --oneline 2>/dev/null
 git branch --merged main | grep -v main | grep -v '*'
 ```
 
+### 9. Cross-Model Review
+
+Run `check` of the ab-cross-model-review skill. It sends nothing.
+**Pass:** the pass is on and a reviewer is ready, or the user switched it off
+**Warning:** it is on and every installed CLI lacks something: name the first reason
+**Not set up (➖):** no other provider's CLI is installed, which is no fault
+
 ## Report Format
 
 ```markdown
@@ -95,6 +102,7 @@ git branch --merged main | grep -v main | grep -v '*'
 | Documentation | ✅/⚠️/❌ | [freshness] |
 | Backlog | ✅/⚠️/❌ | [untriaged count] |
 | Git | ✅/⚠️/❌ | [uncommitted/unpushed] |
+| Cross-model review | ✅/⚠️/➖ | [the line of its check] |
 
 ### Items Needing Attention
 1. [Most critical finding]
